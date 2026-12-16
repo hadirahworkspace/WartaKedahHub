@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Warta Kedah Social Hub</title>
+    <!-- Google Fonts & FontAwesome Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: #f8fafc;
+            color: #1e293b;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .app-shell {
+            width: 100%;
+            max-width: 540px;
+            margin: 0 auto;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #fafafa;
+            min-height: 100vh;
+        }
+
+        /* Kandungan Utama */
+        .app-container {
+            flex: 1;
+            padding: 20px 18px 84px;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+        }
+
+        .app-container::-webkit-scrollbar {
+            width: 3px;
+        }
+
+        .app-container::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .app-container::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.35);
+            border-radius: 999px;
+        }
+
+        /* Tajuk Atas */
+        .app-header {
+            text-align: center;
+            margin-bottom: 18px;
+        }
+
+        .app-header h2 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        /* Bar Carian */
+        .search-box {
+            position: relative;
+            margin-bottom: 16px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 11px 16px 11px 40px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            background: #ffffff;
+            font-size: 13px;
+            outline: none;
+            transition: all 0.25s;
+        }
+
+        .search-box input:focus {
+            background: #ffffff;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        /* Seksyen Platform Media Sosial */
+        .platform-section {
+            margin-bottom: 22px;
+        }
+
+        .platform-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .platform-title-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            color: #1e293b;
+            text-decoration: none;
+            transition: opacity 0.2s;
+        }
+
+        .platform-title-link:hover {
+            opacity: 0.85;
+            color: #3b82f6;
+        }
+
+        .platform-logo-img {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .platform-title-link .arrow-icon {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        /* Susunan Kad Mendatar (Horizontal Scroll) */
+        .cards-scroll {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 6px;
+            align-items: stretch;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(148, 163, 184, 0.4) transparent;
+        }
+
+        .cards-scroll::-webkit-scrollbar {
+            height: 3px;
+        }
+
+        .cards-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .cards-scroll::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.4);
+            border-radius: 999px;
+        }
+
+        /* Saiz Kad Seragam Pada Baris Mendatar */
+        .cards-scroll .content-card {
+            flex: 0 0 140px;
+            width: 140px;
+            min-width: 140px;
+            max-width: 140px;
+        }
+
+        .content-card {
+            background: #ffffff;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+            text-decoration: none;
+            color: inherit;
+            transition: transform 0.2s;
+            display: flex;
+            flex-direction: column;
+            cursor: pointer;
+        }
+
+        .content-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .img-container {
+            width: 100%;
+            height: 90px;
+            position: relative;
+            background: #e2e8f0;
+            flex-shrink: 0;
+        }
+
+        .img-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .play-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.65);
+            color: #fff;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .content-card-body {
+            padding: 8px;
+            min-height: 44px;
+            flex: 1;
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .content-card-body p {
+            font-size: 11px;
+            font-weight: 500;
+            color: #334155;
+            line-height: 1.3;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* Paparan Hasil Carian di Explore */
+        .explore-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            align-items: stretch;
+        }
+
+        .explore-grid .content-card {
+            min-width: 0;
+            max-width: none;
+            width: 100%;
+        }
+
+        .explore-placeholder {
+            text-align: center;
+            padding: 44px 16px;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        .explore-placeholder i {
+            font-size: 28px;
+            margin-bottom: 10px;
+            display: block;
+            color: #cbd5e1;
+        }
+
+        .explore-hint {
+            font-size: 11px;
+            color: #64748b;
+            margin-bottom: 10px;
+            display: none;
+        }
+
+        .no-result {
+            text-align: center;
+            padding: 18px 14px;
+            color: #64748b;
+            font-size: 12px;
+            display: none;
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px dashed #cbd5e1;
+            margin-top: 8px;
+        }
+
+        /* Menu Bawah (Home & Explore) */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 540px;
+            height: 60px;
+            background: #ffffff;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 50;
+        }
+
+        .nav-item {
+            background: transparent;
+            border: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: #64748b;
+            font-size: 11px;
+            gap: 3px;
+            cursor: pointer;
+        }
+
+        .nav-item i {
+            font-size: 18px;
+        }
+
+        .nav-item.active {
+            color: #3b82f6;
+            font-weight: 600;
+        }
+
+        /* Popup Pratonton Video Bebas Error 153 */
+        .video-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.78);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 999;
+            backdrop-filter: blur(3px);
+        }
+
+        .video-modal-overlay.open {
+            display: flex;
+        }
+
+        .video-modal-box {
+            width: 100%;
+            max-width: 420px;
+            background: #ffffff;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+            animation: popIn 0.2s ease-out;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.94); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .video-modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 14px;
+            border-bottom: 1px solid #eee;
+            gap: 10px;
+        }
+
+        .video-modal-badge {
+            font-size: 11px;
+            font-weight: 700;
+            color: #3b82f6;
+            background: #eff6ff;
+            padding: 3px 8px;
+            border-radius: 999px;
+            flex-shrink: 0;
+        }
+
+        .video-modal-close {
+            background: #f1f5f9;
+            border: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            cursor: pointer;
+            color: #334155;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .video-modal-close:hover {
+            background: #e2e8f0;
+        }
+
+        .preview-banner {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            position: relative;
+            background-color: #111827;
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .preview-banner::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+        }
+
+        .preview-play-circle {
+            position: relative;
+            z-index: 1;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.92);
+            color: #111827;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+        }
+
+        .video-modal-footer {
+            padding: 14px;
+        }
+
+        .video-modal-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #1e293b;
+            line-height: 1.4;
+            margin-bottom: 12px;
+        }
+
+        .external-watch-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: #2563eb;
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .external-watch-btn:hover {
+            background: #1d4ed8;
+        }
+
+        /* Butang & Tetingkap Chatbot AI */
+        .chat-fab {
+            position: fixed;
+            right: 18px;
+            bottom: 76px;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: none;
+            background: #2563eb;
+            color: #ffffff;
+            font-size: 18px;
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+            cursor: pointer;
+            z-index: 60;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chat-drawer {
+            position: fixed;
+            right: 16px;
+            bottom: 134px;
+            width: calc(100% - 32px);
+            max-width: 380px;
+            max-height: 420px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            box-shadow: 0 14px 34px rgba(15, 23, 42, 0.16);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 70;
+        }
+
+        .chat-drawer.open {
+            display: flex;
+        }
+
+        .chat-header {
+            padding: 12px 14px;
+            background: #0f172a;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 12px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: #f8fafc;
+        }
+
+        .chat-msg {
+            max-width: 85%;
+            padding: 9px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            line-height: 1.45;
+            white-space: pre-line;
+        }
+
+        .chat-msg.bot {
+            align-self: flex-start;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            color: #1e293b;
+        }
+
+        .chat-msg.user {
+            align-self: flex-end;
+            background: #2563eb;
+            color: #ffffff;
+        }
+
+        .chat-form {
+            display: flex;
+            gap: 8px;
+            padding: 10px;
+            border-top: 1px solid #e2e8f0;
+            background: #ffffff;
+        }
+
+        .chat-form input {
+            flex: 1;
+            padding: 9px 12px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            font-size: 12px;
+            outline: none;
+        }
+
+        .chat-form button {
+            padding: 0 14px;
+            border-radius: 10px;
+            border: none;
+            background: #2563eb;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-shell">
+        <div class="app-container" id="appScrollArea">
+
+            <!-- PAPARAN HOME (Tanpa kotak carian) -->
+            <div id="homeView">
+                <div class="app-header">
+                    <h2>Warta Kedah</h2>
+                </div>
+
+                <div id="contentSections">
+                    
+                    <!-- 1. Seksyen Facebook -->
+                    <div class="platform-section">
+                        <div class="platform-header">
+                            <a href="https://www.facebook.com/umkkedah?" target="_blank" class="platform-title-link">
+                                <img src="assets/WartaKedahFacebook.jpg" alt="Facebook Logo" class="platform-logo-img" onerror="this.src='https://placehold.co/100x100/1877f2/ffffff?text=FB'">
+                                <span>Facebook</span>
+                                <i class="fa-solid fa-chevron-right arrow-icon"></i>
+                            </a>
+                        </div>
+                        <div class="cards-scroll">
+                            <a href="https://fb.watch/Kg44VVkiHL/?fs=e" target="_blank" class="content-card" data-platform="Facebook" data-name="perjumpaan dan penyampaian amanat oleh setiausaha kerajaan negeri kedah kepada kontinjen pegawai tadbir negeri kedah kcs sempena program peningkatan kerjaya pegawai tadbir negeri terengganu johor kedah dan kelantan tahun 2026 facebook warta kedah">
+                                <div class="img-container">
+                                    <img src="assets/Facebook1.jpg" alt="PERJUMPAAN DAN PENYAMPAIAN AMANAT OLEH SETIAUSAHA KERAJAAN NEGERI KEDAH" onerror="this.src='https://placehold.co/300x200/1877f2/ffffff?text=Facebook+1'">
+                                    <div class="play-overlay"><i class="fa-solid fa-play"></i></div>
+                                </div>
+                                <div class="content-card-body"><p>PERJUMPAAN DAN PENYAMPAIAN AMANAT OLEH SETIAUSAHA KERAJAAN NEGERI KEDAH KEPADA KONTINJEN PEGAWAI TADBIR NEGERI KEDAH (KCS) SEMPENA PROGRAM PENINGKATAN KERJAYA PEGAWAI TADBIR NEGERI TERENGGANU, JOHOR, KEDAH DAN KELANTAN TAHUN 2026</p></div>
+                            </a>
+                            <a href="https://fb.watch/Kg47ealo5B/?fs=e" target="_blank" class="content-card" data-platform="Facebook" data-name="majlis penyerahan hakmilik dan kunci rumah desa sejahtera perik mukim kurong hitam daerah padang terap facebook warta kedah">
+                                <div class="img-container">
+                                    <img src="assets/Facebook2.jpg" alt="MAJLIS PENYERAHAN HAKMILIK DAN KUNCI RUMAH DESA SEJAHTERA" onerror="this.src='https://placehold.co/300x200/1877f2/ffffff?text=Facebook+2'">
+                                    <div class="play-overlay"><i class="fa-solid fa-play"></i></div>
+                                </div>
+                                <div class="content-card-body"><p>MAJLIS PENYERAHAN HAKMILIK DAN KUNCI RUMAH DESA SEJAHTERA, PERIK, MUKIM KURONG HITAM, DAERAH PADANG TERAP</p></div>
+                            </a>
+                            <a href="https://fb.watch/Kg49X19y4K/?fs=e" target="_blank" class="content-card" data-platform="Facebook" data-name="sesi libat urus the greater kedah daerah pendang facebook warta kedah">
+                                <div class="img-container">
+                                    <img src="assets/Facebook3.jpg" alt="SESI LIBAT URUS THE GREATER KEDAH DAERAH PENDANG" onerror="this.src='https://placehold.co/300x200/1877f2/ffffff?text=Facebook+3'">
+                                    <div class="play-overlay"><i class="fa-solid fa-play"></i></div>
+                                </div>
+                                <div class="content-card-body"><p>SESI LIBAT URUS THE GREATER KEDAH DAERAH PENDANG</p></div>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- 2. Seksyen YouTube (Auto Tarik Semua Video via YouTube Data API v3 + Kad Sandaran) -->
+                    <div class="platform-section">
+                        <div class="platform-header">
+                            <a href="https://www.youtube.com/@WartaKedah" target="_blank" class="platform-title-link">
+                                <img src="assets/WartaKedahYouTube.jpg" alt="YouTube Logo" class="platform-logo-img" onerror="this.src='https://placehold.co/100x100/ff0000/ffffff?text=YT'">
+                                <span>YouTube</span>
+                                <i class="fa-solid fa-chevron-right arrow-icon"></i>
+                            </a>
+                        </div>
+                        <div class="cards-scroll" id="youtubeScroll">
+                            <a href="https://youtu.be/-v3-ao1a7-U?si=6CCyEoeCAumShiCK" target="_blank" class="content-card" data-platform="YouTube" data-name="md2 botanic cafe changlun redah kedah nenas youtube video warta kedah">
+                                <div class="img-container">
+                                    <img src="https://img.youtube.com/vi/-v3-ao1a7-U/mqdefault.jpg" alt="MD2 Botanic Cafe Changlun">
+                                    <div class="play-overlay"><i class="fa-solid fa-play"></i></div>
+                                </div>
+                                <div class="content-card-body"><p>MD2 Botanic Cafe Changlun</p></div>
+                            </a>
+                            <a href="https://youtu.be/TDKvUk8w9aQ?si=M-XYd33l2BqWm5-i" target="_blank" class="content-card" data-platform="YouTube" data-name="sejuknya bukit telipong jom redah kubang pasu youtube video warta kedah">
+                                <div class="img-container">
+                                    <img src="https://img.youtube.com/vi/TDKvUk8w9aQ/mqdefault.jpg" alt="Sejuknya Bukit Telipong">
+                                    <div class="play-overlay"><i class="fa-solid fa-play"></i></div>
+                                </div>
+                                <div class="content-card-body"><p>Sejuknya Bukit Telipong</p></div>
+                            </a>
+                            <a href="https://youtu.be/z_tV4_pLFB4?si=UKrVdALcB7EoRbSB" target="_blank" class="content-card" data-platform="YouTube" data-name="gua sireh ada kepala singa baling jom redah youtube video warta kedah">
+                                <div class="img-container">
+                                    <img src="https://img.youtube.com/vi/z_tV4_pLFB4/mqdefault.jpg" alt="Gua Sireh Ada Kepala Singa?">
+                                    <div class="play-overlay"><i class="fa-solid fa-play"></i></div>
+                                </div>
+                                <div class="content-card-body"><p>Gua Sireh Ada Kepala Singa?</p></div>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- 3. Seksyen TikTok -->
+                    <div class="platform-section">
+                        <div class="platform-header">
+                            <a href="https://www.tiktok.com/@warta_kedah?_r=1&_t=ZS-9AXMKyyEPWW" target="_blank" class="platform-title-link">
+                                <img src="assets/WartaKedahTikTok.jpg" alt="TikTok Logo" class="platform-logo-img" onerror="this.src='https://placehold.co/100x100/000000/ffffff?text=TT'">
+                                <span>TikTok</span>
+                                <i class="fa-solid fa-chevron-right arrow-icon"></i>
+                            </a>
+                        </div>
+                        <div class="cards-scroll">
+                            <a href="https://www.tt.site/t/ZSgdvWYEX/" target="_blank" class="content-card" data-platform="TikTok" data-name="le tour de langkawi 2026 peringkat kedua ltdl tiktok warta kedah">
+                                <div class="img-container">
+                                    <img src="assets/TikTok1.jpg" alt="LE TOUR DE LANGKAWI 2026 PERINGKAT KEDUA" onerror="this.src='https://placehold.co/300x200/000000/ffffff?text=TikTok+1'">
+                                    <div class="play-overlay"><i class="fa-solid fa-play"></i></div>
+                                </div>
+                                <div class="content-card-body"><p>LE TOUR DE LANGKAWI 2026 PERINGKAT KEDUA</p></div>
+                            </a>
+                            <a href="https://www.tt.site/t/ZSgdvurpg/" target="_blank" class="content-card" data-platform="TikTok" data-name="majlis jamuan rakyat sempena sambutan ulang tahun hari keputeraan kdymm tuanku sultan negeri kedah darul aman ke-84 di sekolah kebangsaan jeniang pusat gurun kedah tiktok warta">
+                                <div class="img-container">
+                                    <img src="assets/TikTok2.jpg" alt="MAJLIS JAMUAN RAKYAT SEMPENA SAMBUTAN ULANG TAHUN HARI KEPUTERAAN KDYMM TUANKU SULTAN NEGERI KEDAH DARUL AMAN KE-84" onerror="this.src='https://placehold.co/300x200/000000/ffffff?text=TikTok+2'">
+                                    <div class="play-overlay"><i class="fa-solid fa-play"></i></div>
+                                </div>
+                                <div class="content-card-body"><p>MAJLIS JAMUAN RAKYAT SEMPENA SAMBUTAN ULANG TAHUN HARI KEPUTERAAN KDYMM TUANKU SULTAN NEGERI KEDAH DARUL AMAN KE-84 DI SEKOLAH KEBANGSAAN JENIANG (PUSAT) GURUN, KEDAH</p></div>
+                            </a>
+                            <a href="https://www.tt.site/t/ZSgdvvUFE/" target="_blank" class="content-card" data-platform="TikTok" data-name="karnival pesta tanglung peringkat negeri kedah darul aman tahun 2026 tiktok warta">
+                                <div class="img-container">
+                                    <img src="assets/TikTok3.jpg" alt="KARNIVAL PESTA TANGLUNG PERINGKAT NEGERI KEDAH DARUL AMAN TAHUN 2026" onerror="this.src='https://placehold.co/300x200/000000/ffffff?text=TikTok+3'">
+                                    <div class="play-overlay"><i class="fa-solid fa-play"></i></div>
+                                </div>
+                                <div class="content-card-body"><p>KARNIVAL PESTA TANGLUNG PERINGKAT NEGERI KEDAH DARUL AMAN TAHUN 2026</p></div>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- 4. Seksyen Instagram -->
+                    <div class="platform-section">
+                        <div class="platform-header">
+                            <a href="https://instagram.com/warta_kedah?psln=MTBnbzl1dDhxamkwcQ%3D%3D" target="_blank" class="platform-title-link">
+                                <img src="assets/WartaKedahInstagram.jpg" alt="Instagram Logo" class="platform-logo-img" onerror="this.src='https://placehold.co/100x100/e1306c/ffffff?text=IG'">
+                                <span>Instagram</span>
+                                <i class="fa-solid fa-chevron-right arrow-icon"></i>
+                            </a>
+                        </div>
+                        <div class="cards-scroll">
+                            <a href="https://www.instagram.com/reel/Dd1TwZCv1TM/?exln=MXExYjJ6cXA4cWx5Ng==" target="_blank" class="content-card" data-platform="Instagram" data-name="le tour de langkawi 2026 peringkat kedua ltdl instagram reel warta kedah">
+                                <div class="img-container">
+                                    <img src="assets/Instagram1.jpg" alt="LE TOUR DE LANGKAWI 2026 PERINGKAT KEDUA" onerror="this.src='https://placehold.co/300x200/e1306c/ffffff?text=Instagram+1'">
+                                    <div class="play-overlay"><i class="fa-solid fa-play"></i></div>
+                                </div>
+                                <div class="content-card-body"><p>LE TOUR DE LANGKAWI 2026 PERINGKAT KEDUA</p></div>
+                            </a>
+                            <a href="https://www.instagram.com/reel/DdwGcXFMMoF/?dlrf=aG95aDZ3cmF3cnpj" target="_blank" class="content-card" data-platform="Instagram" data-name="majlis jamuan rakyat sempena sambutan ulang tahun hari keputeraan kdymm tuanku sultan negeri kedah darul aman ke-84 di sekolah kebangsaan jeniang pusat gurun kedah instagram reel warta">
+                                <div class="img-container">
+                                    <img src="assets/Instagram2.jpg" alt="MAJLIS JAMUAN RAKYAT SEMPENA SAMBUTAN ULANG TAHUN HARI KEPUTERAAN KDYMM TUANKU SULTAN NEGERI KEDAH DARUL AMAN KE-84" onerror="this.src='https://placehold.co/300x200/e1306c/ffffff?text=Instagram+2'">
+                                    <div class="play-overlay"><i class="fa-solid fa-play"></i></div>
+                                </div>
+                                <div class="content-card-body"><p>MAJLIS JAMUAN RAKYAT SEMPENA SAMBUTAN ULANG TAHUN HARI KEPUTERAAN KDYMM TUANKU SULTAN NEGERI KEDAH DARUL AMAN KE-84 DI SEKOLAH KEBANGSAAN JENIANG (PUSAT) GURUN, KEDAH</p></div>
+                            </a>
+                            <a href="https://www.instagram.com/reel/Ddt8-M9PiUv/?obrf=YzF4OXZwZXo2Mmsz" target="_blank" class="content-card" data-platform="Instagram" data-name="karnival pesta tanglung peringkat negeri kedah darul aman tahun 2026 instagram reel warta">
+                                <div class="img-container">
+                                    <img src="assets/Instagram3.jpg" alt="KARNIVAL PESTA TANGLUNG PERINGKAT NEGERI KEDAH DARUL AMAN TAHUN 2026" onerror="this.src='https://placehold.co/300x200/e1306c/ffffff?text=Instagram+3'">
+                                    <div class="play-overlay"><i class="fa-solid fa-play"></i></div>
+                                </div>
+                                <div class="content-card-body"><p>KARNIVAL PESTA TANGLUNG PERINGKAT NEGERI KEDAH DARUL AMAN TAHUN 2026</p></div>
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- PAPARAN EXPLORE (Kosong sehingga kata kunci ditaip) -->
+            <div id="exploreView" style="display: none;">
+                <div class="app-header">
+                    <h2>Explore</h2>
+                </div>
+
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="searchInput" placeholder="Cari program atau video...">
+                </div>
+
+                <div class="explore-placeholder" id="explorePlaceholder">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <div>Taip kata kunci di atas untuk mencari program atau video Warta Kedah.</div>
+                </div>
+
+                <div class="explore-hint" id="exploreHint"></div>
+                <div class="explore-grid" id="exploreResults"></div>
+                <div class="no-result" id="noResult">Tiada program atau video dijumpai.</div>
+            </div>
+
+        </div>
+
+        <!-- Menu Bawah (Home & Explore) -->
+        <div class="bottom-nav">
+            <button type="button" class="nav-item active" id="navHome">
+                <i class="fa-solid fa-house"></i>
+                <span>Home</span>
+            </button>
+            <button type="button" class="nav-item" id="navExplore">
+                <i class="fa-solid fa-compass"></i>
+                <span>Explore</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Popup Pratonton Video Bebas Error 153 -->
+    <div class="video-modal-overlay" id="videoModal">
+        <div class="video-modal-box">
+            <div class="video-modal-header">
+                <span class="video-modal-badge" id="modalPlatformBadge">YouTube</span>
+                <button type="button" class="video-modal-close" id="closeVideoModal" aria-label="Tutup tetingkap">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="preview-banner" id="modalPreviewBanner">
+                <div class="preview-play-circle"><i class="fa-solid fa-play"></i></div>
+            </div>
+            <div class="video-modal-footer">
+                <div class="video-modal-title" id="modalVideoTitle">Tajuk Video</div>
+                <a href="#" target="_blank" rel="noopener noreferrer" class="external-watch-btn" id="modalExternalLink">
+                    <span>Tonton di YouTube</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Butang & Tetingkap Chatbot AI -->
+    <button type="button" class="chat-fab" id="chatFab" aria-label="Buka Chatbot AI">
+        <i class="fa-solid fa-robot"></i>
+    </button>
+
+    <div class="chat-drawer" id="chatDrawer">
+        <div class="chat-header">
+            <span>Warta Kedah AI</span>
+            <button type="button" id="chatClose" aria-label="Tutup Chatbot" style="background:none;border:none;color:#fff;cursor:pointer;">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <div class="chat-msg bot">Hai! Ada video atau program Warta Kedah yang awak nak cari atau tanyakan?</div>
+        </div>
+        <form class="chat-form" id="chatForm">
+            <input type="text" id="chatInput" placeholder="Taip soalan anda..." required>
+            <button type="submit">Hantar</button>
+        </form>
+    </div>
+
+    <!-- Panggil fail JavaScript luaran -->
+    <script src="js/app.js"></script>
+</body>
+</html>
