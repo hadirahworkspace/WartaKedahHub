@@ -220,7 +220,7 @@ chatForm.addEventListener('submit', async (e) => {
 
     appendChatMsg(text, 'user');
     chatInput.value = '';
-    const loadingEl = appendChatMsg('Sedang berfikir...', 'bot');
+    const loadingEl = appendChatMsg('...', 'bot');
 
     try {
         const res = await fetch('/api/chat', {
