@@ -33,6 +33,12 @@ const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_77CEX_bYsoGKIhr3pu-aIg_NR09PKll
 
 let catalogItems = [];
 let supabaseCatalogItems = [];
+let supabaseGroupedItems = {
+    facebook: [],
+    youtube: [],
+    tiktok: [],
+    instagram: []
+};
 
 function escapeHtml(text = '') {
     const AMP = String.fromCharCode(38) + 'amp;';
@@ -108,7 +114,6 @@ function rebuildCatalogFromHome() {
         keywords: card.getAttribute('data-name') || ''
     }));
 
-    // Elak pendua jika kad Supabase sudah dirender ke dalam #supabaseScroll
     const seenUrls = new Set(domItems.map(i => i.url));
     const extraSupabaseItems = supabaseCatalogItems.filter(i => !seenUrls.has(i.url));
 
@@ -246,10 +251,53 @@ chatForm.addEventListener('submit', async (e) => {
 });
 
 // ---------------------------------------------------------
+// Agihkan kad Supabase ke seksyen platform masing-masing
+// ---------------------------------------------------------
+function applySupabaseToSections(targetPlatform = null) {
+    const sbSection = document.getElementById('supabaseSection');
+    const sbScroll = document.getElementById('supabaseScroll');
+    if (sbSection) sbSection.style.display = 'none';
+    if (sbScroll) sbScroll.innerHTML = '';
+
+    const scrollMap = {
+        facebook: document.getElementById('facebookScroll'),
+        youtube: document.getElementById('youtubeScroll'),
+        tiktok: document.getElementById('tiktokScroll'),
+        instagram: document.getElementById('instagramScroll')
+    };
+
+    const platformsToApply = targetPlatform
+        ? [targetPlatform]
+        : Object.keys(scrollMap);
+
+    platformsToApply.forEach(key => {
+        const container = scrollMap[key];
+        const items = supabaseGroupedItems[key] || [];
+        if (!container || !items.length) return;
+
+        const existingUrls = new Set(
+            Array.from(container.querySelectorAll('.content-card')).map(a => a.getAttribute('href'))
+        );
+
+        const newCardsHtml = items
+            .filter(item => item.url !== '#' && !existingUrls.has(item.url))
+            .map(buildCardHtml)
+            .join('');
+
+        if (newCardsHtml) {
+            container.insertAdjacentHTML('afterbegin', newCardsHtml);
+        }
+    });
+}
+
+// ---------------------------------------------------------
 // Supabase: tarik jadual social_posts
 // ---------------------------------------------------------
 async function loadSupabasePosts() {
+    const sbSection = document.getElementById('supabaseSection');
     const sbScroll = document.getElementById('supabaseScroll');
+    if (sbSection) sbSection.style.display = 'none';
+    if (sbScroll) sbScroll.innerHTML = '';
 
     const cleanUrl = (SUPABASE_URL || '').trim().replace(/\/+$/, '');
     const cleanKey = (SUPABASE_PUBLISHABLE_KEY || '').trim();
@@ -298,8 +346,16 @@ async function loadSupabasePosts() {
             return;
         }
 
+        supabaseGroupedItems = {
+            facebook: [],
+            youtube: [],
+            tiktok: [],
+            instagram: []
+        };
+
         supabaseCatalogItems = rows.map(row => {
-            const platformLabel = formatPlatformLabel(row.platform);
+            const rawPlatform = String(row.platform || '').toLowerCase().trim();
+            const platformLabel = formatPlatformLabel(rawPlatform);
             const title = row.title || 'Hantaran Warta Kedah';
             const summary = row.summary || '';
             const safeUrl = sanitizeUrl(row.url);
@@ -307,20 +363,23 @@ async function loadSupabasePosts() {
                 ? row.thumbnail_url
                 : `https://placehold.co/300x200/0f172a/ffffff?text=${encodeURIComponent(platformLabel)}`;
 
-            return {
+            const item = {
                 platform: platformLabel,
                 title,
                 url: safeUrl,
                 image: thumb,
                 fallback: 'https://placehold.co/300x200/334155/ffffff?text=Warta+Kedah',
-                keywords: `${title.toLowerCase()} ${summary.toLowerCase()} ${(row.platform || '').toLowerCase()} warta kedah`
+                keywords: `${title.toLowerCase()} ${summary.toLowerCase()} ${rawPlatform} warta kedah`
             };
+
+            if (supabaseGroupedItems[rawPlatform]) {
+                supabaseGroupedItems[rawPlatform].push(item);
+            }
+
+            return item;
         });
 
-        if (sbScroll) {
-            sbScroll.innerHTML = supabaseCatalogItems.map(buildCardHtml).join('');
-        }
-
+        applySupabaseToSections();
         rebuildCatalogFromHome();
     } catch (err) {
         console.warn('Ralat tarik data Supabase:', err);
@@ -362,6 +421,7 @@ async function loadYouTubeAuto() {
     try {
         const items = await fetchAllYouTubePlaylistItems(YT_UPLOADS_PLAYLIST_ID);
         if (!items.length) {
+            applySupabaseToSections('youtube');
             rebuildCatalogFromHome();
             return;
         }
@@ -391,10 +451,12 @@ async function loadYouTubeAuto() {
 
         if (cardsHtml) {
             ytScroll.innerHTML = cardsHtml;
+            applySupabaseToSections('youtube');
             rebuildCatalogFromHome();
         }
     } catch (err) {
         console.error('Ralat YouTube Data API:', err);
+        applySupabaseToSections('youtube');
         rebuildCatalogFromHome();
     }
 }
