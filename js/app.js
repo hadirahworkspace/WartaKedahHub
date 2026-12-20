@@ -12,6 +12,7 @@ const contentSections = document.getElementById('contentSections');
 
 const videoModal = document.getElementById('videoModal');
 const closeVideoModal = document.getElementById('closeVideoModal');
+const modalEmbedWrap = document.getElementById('modalEmbedWrap');
 const modalPreviewBanner = document.getElementById('modalPreviewBanner');
 const modalVideoTitle = document.getElementById('modalVideoTitle');
 const modalPlatformBadge = document.getElementById('modalPlatformBadge');
@@ -76,7 +77,8 @@ function formatPlatformLabel(platform = '') {
         facebook: 'Facebook',
         instagram: 'Instagram',
         tiktok: 'TikTok',
-        youtube: 'YouTube'
+        youtube: 'YouTube',
+        'youtube shorts': 'YouTube Shorts'
     };
     return map[key] || (platform ? String(platform) : 'Social');
 }
@@ -109,6 +111,12 @@ function getPlatformFallbackThumb(rawPlatform = '') {
     return map[rawPlatform] || 'https://placehold.co/300x200/334155/ffffff?text=WK';
 }
 
+function isYouTubeShortItem(item) {
+    const title = String(item.snippet?.title || '').toLowerCase();
+    const desc = String(item.snippet?.description || '').toLowerCase();
+    return title.includes('#shorts') || desc.includes('#shorts');
+}
+
 function buildCardHtml(item) {
     const safeTitle = escapeHtml(item.title);
     const safeUrl = escapeHtml(sanitizeUrl(item.url));
@@ -119,6 +127,26 @@ function buildCardHtml(item) {
 
     return `
         <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="content-card" data-platform="${safePlatform}" data-title="${safeTitle}" data-name="${safeName}">
+            <div class="img-container">
+                <img src="${safeImage}" alt="${safeTitle}" onerror="this.src='${safeFallback}'">
+                <div class="play-overlay"><i class="fa-solid fa-play"></i></div>
+            </div>
+            <div class="content-card-body"><p>${safeTitle}</p></div>
+        </a>
+    `;
+}
+
+function buildShortCardHtml(item) {
+    const safeTitle = escapeHtml(item.title);
+    const safeUrl = escapeHtml(sanitizeUrl(item.url));
+    const safePlatform = escapeHtml(item.platform || 'YouTube Shorts');
+    const safeImage = escapeHtml(sanitizeUrl(item.image));
+    const safeFallback = escapeHtml(sanitizeUrl(item.fallback || 'https://placehold.co/270x480/0f172a/ffffff?text=Shorts'));
+    const safeName = escapeHtml(`${item.keywords || ''} shorts`);
+    const safeVideoId = escapeHtml(item.videoId || extractYouTubeId(item.url));
+
+    return `
+        <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="content-card shorts-card" data-video-id="${safeVideoId}" data-platform="${safePlatform}" data-title="${safeTitle}" data-name="${safeName}">
             <div class="img-container">
                 <img src="${safeImage}" alt="${safeTitle}" onerror="this.src='${safeFallback}'">
                 <div class="play-overlay"><i class="fa-solid fa-play"></i></div>
@@ -200,16 +228,39 @@ function openVideoPopup(card) {
     const title = card.querySelector('p')?.textContent?.trim() || 'Video Warta Kedah';
     const platform = card.getAttribute('data-platform') || 'Video';
     const thumbSrc = card.querySelector('img')?.getAttribute('src') || '';
+    const isShort = card.classList.contains('shorts-card');
+    const videoId = card.getAttribute('data-video-id') || extractYouTubeId(url);
 
     modalPlatformBadge.textContent = platform;
     modalVideoTitle.textContent = title;
     modalExternalLink.href = sanitizeUrl(url);
     modalExternalLink.innerHTML = `<span>Tonton di ${escapeHtml(platform)}</span> <i class="fa-solid fa-arrow-up-right-from-square"></i>`;
 
-    if (thumbSrc && sanitizeUrl(thumbSrc) !== '#') {
-        modalPreviewBanner.style.backgroundImage = `url('${encodeURI(thumbSrc).replace(/'/g, '%27')}')`;
+    if (isShort && videoId && modalEmbedWrap) {
+        const embedSrc = `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?autoplay=1&playsinline=1`;
+        modalEmbedWrap.innerHTML = `
+            <iframe
+                src="${embedSrc}"
+                title="${escapeHtml(title)}"
+                allow="autoplay; encrypted-media; picture-in-picture"
+                allowfullscreen
+            ></iframe>
+        `;
+        modalEmbedWrap.style.display = 'block';
+        if (modalPreviewBanner) modalPreviewBanner.style.display = 'none';
     } else {
-        modalPreviewBanner.style.backgroundImage = 'none';
+        if (modalEmbedWrap) {
+            modalEmbedWrap.innerHTML = '';
+            modalEmbedWrap.style.display = 'none';
+        }
+        if (modalPreviewBanner) {
+            modalPreviewBanner.style.display = '';
+            if (thumbSrc && sanitizeUrl(thumbSrc) !== '#') {
+                modalPreviewBanner.style.backgroundImage = `url('${encodeURI(thumbSrc).replace(/'/g, '%27')}')`;
+            } else {
+                modalPreviewBanner.style.backgroundImage = 'none';
+            }
+        }
     }
 
     videoModal.classList.add('open');
@@ -217,6 +268,13 @@ function openVideoPopup(card) {
 
 function closePopup() {
     videoModal.classList.remove('open');
+    if (modalEmbedWrap) {
+        modalEmbedWrap.innerHTML = '';
+        modalEmbedWrap.style.display = 'none';
+    }
+    if (modalPreviewBanner) {
+        modalPreviewBanner.style.display = '';
+    }
 }
 
 navHome.addEventListener('click', () => switchTab('home'));
@@ -307,7 +365,6 @@ async function loadSupabasePosts() {
         Boolean(cleanKey);
 
     if (!hasConfig) {
-        console.info('SUPABASE_PUBLISHABLE_KEY belum dimasukkan — melangkau muatan Supabase.');
         rebuildCatalogFromHome();
         return;
     }
@@ -324,17 +381,12 @@ async function loadSupabasePosts() {
         'Accept-Profile': 'public'
     };
 
-    // Kunci sb_publishable_* tidak dihantar sebagai Bearer JWT; kunci JWT klasik (eyJ...) boleh dihantar.
     if (!cleanKey.startsWith('sb_publishable_') && !cleanKey.startsWith('sb_secret_')) {
         headers.Authorization = `Bearer ${cleanKey}`;
     }
 
     try {
-        const res = await fetch(endpoint, {
-            method: 'GET',
-            headers
-        });
-
+        const res = await fetch(endpoint, { method: 'GET', headers });
         if (!res.ok) {
             const errBody = await res.text().catch(() => '');
             throw new Error(`Supabase HTTP ${res.status}${errBody ? `: ${errBody}` : ''}`);
@@ -420,6 +472,8 @@ async function fetchAllYouTubePlaylistItems(playlistId) {
 
 async function loadYouTubeAuto() {
     const ytScroll = document.getElementById('youtubeScroll');
+    const shortsScroll = document.getElementById('shortsScroll');
+    const shortsSection = document.getElementById('shortsSection');
     if (!ytScroll) return;
 
     try {
@@ -429,33 +483,51 @@ async function loadYouTubeAuto() {
             return;
         }
 
-        const cardsHtml = items
-            .map(item => {
-                const videoId = item.snippet?.resourceId?.videoId || '';
-                const title = item.snippet?.title || '';
-                if (!videoId || title === 'Private video' || title === 'Deleted video') return '';
+        const normalCards = [];
+        const shortCards = [];
 
-                const safeTitle = title || 'Video YouTube Warta Kedah';
-                const safeSearchName = `${safeTitle.toLowerCase()} youtube video warta kedah`;
-                const thumbUrl = `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`;
-                const watchUrl = `https://www.youtube.com/watch?v=${videoId}`;
+        items.forEach(item => {
+            const videoId = item.snippet?.resourceId?.videoId || '';
+            const title = item.snippet?.title || '';
+            if (!videoId || title === 'Private video' || title === 'Deleted video') return;
 
-                return buildCardHtml({
-                    platform: 'YouTube',
-                    title: safeTitle,
-                    url: watchUrl,
-                    image: thumbUrl,
-                    fallback: 'https://placehold.co/300x200/ff0000/ffffff?text=YouTube',
-                    keywords: safeSearchName
-                });
-            })
-            .filter(Boolean)
-            .join('');
+            const safeTitle = title || 'Video YouTube Warta Kedah';
+            const thumbUrl = `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`;
+            const isShort = isYouTubeShortItem(item);
 
-        if (cardsHtml) {
-            ytScroll.innerHTML = cardsHtml;
-            rebuildCatalogFromHome();
+            const payload = {
+                videoId,
+                platform: isShort ? 'YouTube Shorts' : 'YouTube',
+                title: safeTitle,
+                url: isShort
+                    ? `https://www.youtube.com/shorts/${videoId}`
+                    : `https://www.youtube.com/watch?v=${videoId}`,
+                image: thumbUrl,
+                fallback: isShort
+                    ? 'https://placehold.co/270x480/0f172a/ffffff?text=Shorts'
+                    : 'https://placehold.co/300x200/ff0000/ffffff?text=YouTube',
+                keywords: `${safeTitle.toLowerCase()} youtube ${isShort ? 'shorts ' : ''}video warta kedah`
+            };
+
+            if (isShort) {
+                shortCards.push(buildShortCardHtml(payload));
+            } else {
+                normalCards.push(buildCardHtml(payload));
+            }
+        });
+
+        if (normalCards.length) {
+            ytScroll.innerHTML = normalCards.join('');
         }
+
+        if (shortsScroll) {
+            shortsScroll.innerHTML = shortCards.join('');
+            if (shortsSection) {
+                shortsSection.style.display = shortCards.length ? '' : 'none';
+            }
+        }
+
+        rebuildCatalogFromHome();
     } catch (err) {
         console.error('Ralat YouTube Data API:', err);
         rebuildCatalogFromHome();
