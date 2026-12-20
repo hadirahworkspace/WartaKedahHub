@@ -1,3 +1,9 @@
+const headers = {
+    apikey: cleanKey,
+    Accept: 'application/json',
+    'Accept-Profile': 'public'
+};
+
 const homeView = document.getElementById('homeView');
 const exploreView = document.getElementById('exploreView');
 const navHome = document.getElementById('navHome');
