@@ -279,43 +279,15 @@ chatForm.addEventListener('submit', async (e) => {
 });
 
 // ---------------------------------------------------------
-// Agihkan kad Supabase ke seksyen platform masing-masing
+// Hantaran Supabase tidak lagi disuntik ke seksyen Home
+// (kekal dalam supabaseCatalogItems untuk Search & AI)
 // ---------------------------------------------------------
 function applySupabaseToSections(targetPlatform = null) {
     const sbSection = document.getElementById('supabaseSection');
     const sbScroll = document.getElementById('supabaseScroll');
     if (sbSection) sbSection.style.display = 'none';
     if (sbScroll) sbScroll.innerHTML = '';
-
-    const scrollMap = {
-        facebook: document.getElementById('facebookScroll'),
-        youtube: document.getElementById('youtubeScroll'),
-        tiktok: document.getElementById('tiktokScroll'),
-        instagram: document.getElementById('instagramScroll')
-    };
-
-    const platformsToApply = targetPlatform
-        ? [targetPlatform]
-        : Object.keys(scrollMap);
-
-    platformsToApply.forEach(key => {
-        const container = scrollMap[key];
-        const items = supabaseGroupedItems[key] || [];
-        if (!container || !items.length) return;
-
-        const existingUrls = new Set(
-            Array.from(container.querySelectorAll('.content-card')).map(a => a.getAttribute('href'))
-        );
-
-        const newCardsHtml = items
-            .filter(item => item.url !== '#' && !existingUrls.has(item.url))
-            .map(buildCardHtml)
-            .join('');
-
-        if (newCardsHtml) {
-            container.insertAdjacentHTML('afterbegin', newCardsHtml);
-        }
-    });
+    void targetPlatform;
 }
 
 // ---------------------------------------------------------
@@ -412,7 +384,6 @@ async function loadSupabasePosts() {
             return item;
         });
 
-        applySupabaseToSections();
         rebuildCatalogFromHome();
     } catch (err) {
         console.warn('Ralat tarik data Supabase:', err);
@@ -454,7 +425,6 @@ async function loadYouTubeAuto() {
     try {
         const items = await fetchAllYouTubePlaylistItems(YT_UPLOADS_PLAYLIST_ID);
         if (!items.length) {
-            applySupabaseToSections('youtube');
             rebuildCatalogFromHome();
             return;
         }
@@ -484,12 +454,10 @@ async function loadYouTubeAuto() {
 
         if (cardsHtml) {
             ytScroll.innerHTML = cardsHtml;
-            applySupabaseToSections('youtube');
             rebuildCatalogFromHome();
         }
     } catch (err) {
         console.error('Ralat YouTube Data API:', err);
-        applySupabaseToSections('youtube');
         rebuildCatalogFromHome();
     }
 }
