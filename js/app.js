@@ -41,7 +41,7 @@ function escapeHtml(text = '') {
         .replace(/</g, '<')
         .replace(/>/g, '>')
         .replace(/"/g, '"')
-        .replace(/'/g, ''');
+        .replace(/'/g, '&#39;');
 }
 
 function sanitizeUrl(url = '') {
