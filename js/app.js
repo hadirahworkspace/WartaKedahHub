@@ -24,12 +24,11 @@ const chatForm = document.getElementById('chatForm');
 const chatInput = document.getElementById('chatInput');
 const chatMessages = document.getElementById('chatMessages');
 
-// YouTube Data API v3
-const YT_API_KEY = 'AIzaSyBrhol2dZ_vBlOAzTIJjNMk6Kgz1k97P_0';
+// YouTube uploads playlist (kunci API disimpan di Vercel Env Var: YOUTUBE_API_KEY)
 const YT_UPLOADS_PLAYLIST_ID = 'UUc-TD_BkAwnxjZNkenOFI_A';
 
 // Supabase (RLS baca sahaja pada public.social_posts)
-const SUPABASE_URL = '[https://wzokrgrasuiiqherdooo.supabase.co](https://wzokrgrasuiiqherdooo.supabase.co)';
+const SUPABASE_URL = 'https://wzokrgrasuiiqherdooo.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_77CEX_bYsoGKIhr3pu-aIg_NR09PKll';
 
 let catalogItems = [];
@@ -41,7 +40,7 @@ function escapeHtml(text = '') {
         .replace(/</g, '<')
         .replace(/>/g, '>')
         .replace(/"/g, '"')
-        .replace(/'/g, '&#39;');
+        .replace(/'/g, ''');
 }
 
 function sanitizeUrl(url = '') {
@@ -246,7 +245,7 @@ chatForm.addEventListener('submit', async (e) => {
 async function loadSupabasePosts() {
     const sbScroll = document.getElementById('supabaseScroll');
 
-const hasConfig =
+    const hasConfig =
         Boolean(SUPABASE_URL && SUPABASE_URL.startsWith('https://')) &&
         Boolean(SUPABASE_PUBLISHABLE_KEY && SUPABASE_PUBLISHABLE_KEY.trim() !== '');
 
@@ -313,15 +312,15 @@ const hasConfig =
 }
 
 // ---------------------------------------------------------
-// YouTube Data API v3
+// YouTube Data API v3 (melalui Vercel serverless /api/youtube)
 // ---------------------------------------------------------
-async function fetchAllYouTubePlaylistItems(playlistId, apiKey) {
+async function fetchAllYouTubePlaylistItems(playlistId) {
     let allItems = [];
     let pageToken = '';
 
     do {
         const tokenParam = pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : '';
-        const url = `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&playlistId=${encodeURIComponent(playlistId)}&maxResults=50${tokenParam}&key=${encodeURIComponent(apiKey)}`;
+        const url = `/api/youtube?playlistId=${encodeURIComponent(playlistId)}&maxResults=50${tokenParam}`;
 
         const response = await fetch(url);
         if (!response.ok) {
@@ -343,14 +342,8 @@ async function loadYouTubeAuto() {
     const ytScroll = document.getElementById('youtubeScroll');
     if (!ytScroll) return;
 
-    if (!YT_API_KEY || YT_API_KEY === 'MASUKKAN KEY' || YT_API_KEY === 'MASUKKAN_YT_API_KEY') {
-        console.info('YT_API_KEY belum dimasukkan — mengekalkan kad sandaran YouTube.');
-        rebuildCatalogFromHome();
-        return;
-    }
-
     try {
-        const items = await fetchAllYouTubePlaylistItems(YT_UPLOADS_PLAYLIST_ID, YT_API_KEY);
+        const items = await fetchAllYouTubePlaylistItems(YT_UPLOADS_PLAYLIST_ID);
         if (!items.length) {
             rebuildCatalogFromHome();
             return;
