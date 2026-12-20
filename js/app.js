@@ -81,6 +81,34 @@ function formatPlatformLabel(platform = '') {
     return map[key] || (platform ? String(platform) : 'Social');
 }
 
+function extractYouTubeId(url = '') {
+    try {
+        const parsed = new URL(String(url).trim());
+        if (parsed.hostname.includes('youtu.be')) {
+            return parsed.pathname.replace('/', '').split('/')[0] || '';
+        }
+        if (parsed.hostname.includes('youtube.com')) {
+            if (parsed.searchParams.get('v')) return parsed.searchParams.get('v');
+            const parts = parsed.pathname.split('/').filter(Boolean);
+            const idx = parts.findIndex(p => p === 'shorts' || p === 'embed' || p === 'live');
+            if (idx !== -1 && parts[idx + 1]) return parts[idx + 1];
+        }
+    } catch (_) {
+        // Abaikan URL tidak sah
+    }
+    return '';
+}
+
+function getPlatformFallbackThumb(rawPlatform = '') {
+    const map = {
+        facebook: 'https://placehold.co/300x200/1877f2/ffffff?text=FB',
+        instagram: 'https://placehold.co/300x200/e1306c/ffffff?text=IG',
+        tiktok: 'https://placehold.co/300x200/0f172a/ffffff?text=TT',
+        youtube: 'https://placehold.co/300x200/dc2626/ffffff?text=YT'
+    };
+    return map[rawPlatform] || 'https://placehold.co/300x200/334155/ffffff?text=WK';
+}
+
 function buildCardHtml(item) {
     const safeTitle = escapeHtml(item.title);
     const safeUrl = escapeHtml(sanitizeUrl(item.url));
@@ -359,16 +387,21 @@ async function loadSupabasePosts() {
             const title = row.title || 'Hantaran Warta Kedah';
             const summary = row.summary || '';
             const safeUrl = sanitizeUrl(row.url);
-            const thumb = row.thumbnail_url && sanitizeUrl(row.thumbnail_url) !== '#'
+
+            const ytId = rawPlatform === 'youtube' ? extractYouTubeId(safeUrl) : '';
+            const autoYtThumb = ytId ? `https://img.youtube.com/vi/${ytId}/mqdefault.jpg` : '';
+            const fallbackThumb = getPlatformFallbackThumb(rawPlatform);
+
+            const thumb = (row.thumbnail_url && sanitizeUrl(row.thumbnail_url) !== '#')
                 ? row.thumbnail_url
-                : `https://placehold.co/300x200/0f172a/ffffff?text=${encodeURIComponent(platformLabel)}`;
+                : (autoYtThumb || fallbackThumb);
 
             const item = {
                 platform: platformLabel,
                 title,
                 url: safeUrl,
                 image: thumb,
-                fallback: 'https://placehold.co/300x200/334155/ffffff?text=Warta+Kedah',
+                fallback: fallbackThumb,
                 keywords: `${title.toLowerCase()} ${summary.toLowerCase()} ${rawPlatform} warta kedah`
             };
 
