@@ -246,10 +246,9 @@ chatForm.addEventListener('submit', async (e) => {
 async function loadSupabasePosts() {
     const sbScroll = document.getElementById('supabaseScroll');
 
-    const hasConfig =
-        SUPABASE_URL.startsWith('https://') &&
-        SUPABASE_PUBLISHABLE_KEY &&
-        SUPABASE_PUBLISHABLE_KEY !== 'sb_publishable_77CEX_bYsoGKIhr3pu-aIg_NR09PKll';
+const hasConfig =
+        Boolean(SUPABASE_URL && SUPABASE_URL.startsWith('https://')) &&
+        Boolean(SUPABASE_PUBLISHABLE_KEY && SUPABASE_PUBLISHABLE_KEY.trim() !== '');
 
     if (!hasConfig) {
         console.info('SUPABASE_PUBLISHABLE_KEY belum dimasukkan — melangkau muatan Supabase.');
