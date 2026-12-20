@@ -114,7 +114,12 @@ function getPlatformFallbackThumb(rawPlatform = '') {
 function isYouTubeShortItem(item) {
     const title = String(item.snippet?.title || '').toLowerCase();
     const desc = String(item.snippet?.description || '').toLowerCase();
-    return title.includes('#shorts') || desc.includes('#shorts');
+    return (
+        title.includes('#shorts') ||
+        desc.includes('#shorts') ||
+        title.includes('/shorts/') ||
+        desc.includes('/shorts/')
+    );
 }
 
 function buildCardHtml(item) {
@@ -521,9 +526,35 @@ async function loadYouTubeAuto() {
         }
 
         if (shortsScroll) {
-            shortsScroll.innerHTML = shortCards.join('');
+            let finalShortCards = shortCards;
+
+            // Sandaran sementara jika video Shorts di YouTube tidak bertanda #shorts
+            if (!finalShortCards.length && items.length) {
+                finalShortCards = items
+                    .filter(item => {
+                        const videoId = item.snippet?.resourceId?.videoId || '';
+                        const title = item.snippet?.title || '';
+                        return videoId && title !== 'Private video' && title !== 'Deleted video';
+                    })
+                    .slice(0, 4)
+                    .map(item => {
+                        const videoId = item.snippet.resourceId.videoId;
+                        const safeTitle = item.snippet.title || 'Short Warta Kedah';
+                        return buildShortCardHtml({
+                            videoId,
+                            platform: 'YouTube Shorts',
+                            title: safeTitle,
+                            url: `https://www.youtube.com/shorts/${videoId}`,
+                            image: `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`,
+                            fallback: 'https://placehold.co/270x480/0f172a/ffffff?text=Shorts',
+                            keywords: `${safeTitle.toLowerCase()} shorts youtube video warta kedah`
+                        });
+                    });
+            }
+
+            shortsScroll.innerHTML = finalShortCards.join('');
             if (shortsSection) {
-                shortsSection.style.display = shortCards.length ? '' : 'none';
+                shortsSection.style.display = finalShortCards.length ? '' : 'none';
             }
         }
 
