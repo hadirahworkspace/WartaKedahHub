@@ -1,9 +1,3 @@
-const headers = {
-    apikey: cleanKey,
-    Accept: 'application/json',
-    'Accept-Profile': 'public'
-};
-
 const homeView = document.getElementById('homeView');
 const exploreView = document.getElementById('exploreView');
 const navHome = document.getElementById('navHome');
@@ -278,7 +272,8 @@ async function loadSupabasePosts() {
 
     const headers = {
         apikey: cleanKey,
-        Accept: 'application/json'
+        Accept: 'application/json',
+        'Accept-Profile': 'public'
     };
 
     // Kunci sb_publishable_* tidak dihantar sebagai Bearer JWT; kunci JWT klasik (eyJ...) boleh dihantar.
