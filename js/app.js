@@ -30,7 +30,7 @@ const YT_UPLOADS_PLAYLIST_ID = 'UUc-TD_BkAwnxjZNkenOFI_A';
 
 // Supabase (RLS baca sahaja pada public.social_posts)
 const SUPABASE_URL = 'https://wzokrgrasuiiqherdooo.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY = 'MASUKKAN_PUBLISHABLE_KEY_PENUH';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_77CEX_bYsoGKIhr3pu-aIg_NR09PKll';
 
 let catalogItems = [];
 let supabaseCatalogItems = [];
