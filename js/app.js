@@ -40,6 +40,7 @@ let supabaseGroupedItems = {
     tiktok: [],
     instagram: []
 };
+let shortsPreviewObserver = null;
 
 function escapeHtml(text = '') {
     const AMP = String.fromCharCode(38) + 'amp;';
@@ -161,6 +162,62 @@ function buildShortCardHtml(item) {
     `;
 }
 
+function clearShortsPreviewIframes() {
+    document.querySelectorAll('#shortsScroll iframe.short-preview-iframe').forEach(el => el.remove());
+}
+
+function attachShortsAutoPreview() {
+    const shortsScroll = document.getElementById('shortsScroll');
+    if (!shortsScroll) return;
+
+    if (shortsPreviewObserver) {
+        shortsPreviewObserver.disconnect();
+        shortsPreviewObserver = null;
+    }
+    clearShortsPreviewIframes();
+
+    if (!('IntersectionObserver' in window)) return;
+
+    // Hadkan kepada 2 kad terawal sahaja untuk elak lag di peranti mudah alih
+    const cards = Array.from(shortsScroll.querySelectorAll('.shorts-card')).slice(0, 2);
+    if (!cards.length) return;
+
+    let activeCard = null;
+
+    shortsPreviewObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            const card = entry.target;
+            const imgWrap = card.querySelector('.img-container');
+            const videoId = card.getAttribute('data-video-id');
+            if (!imgWrap || !videoId) return;
+
+            if (entry.isIntersecting && entry.intersectionRatio >= 0.65) {
+                if (activeCard && activeCard !== card) {
+                    const oldIframe = activeCard.querySelector('iframe.short-preview-iframe');
+                    if (oldIframe) oldIframe.remove();
+                }
+                activeCard = card;
+
+                if (!imgWrap.querySelector('iframe.short-preview-iframe')) {
+                    const iframe = document.createElement('iframe');
+                    iframe.className = 'short-preview-iframe';
+                    iframe.src = `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?autoplay=1&mute=1&playsinline=1&controls=0&loop=1&playlist=${encodeURIComponent(videoId)}`;
+                    iframe.title = card.getAttribute('data-title') || 'Short preview';
+                    iframe.allow = 'autoplay; encrypted-media; picture-in-picture';
+                    iframe.loading = 'lazy';
+                    iframe.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;z-index:1;';
+                    imgWrap.appendChild(iframe);
+                }
+            } else {
+                const iframe = imgWrap.querySelector('iframe.short-preview-iframe');
+                if (iframe) iframe.remove();
+            }
+        });
+    }, { root: shortsScroll, threshold: [0.65] });
+
+    cards.forEach(card => shortsPreviewObserver.observe(card));
+}
+
 function rebuildCatalogFromHome() {
     const homeCards = contentSections
         ? Array.from(contentSections.querySelectorAll('.content-card'))
@@ -217,6 +274,7 @@ function switchTab(tab) {
         exploreView.style.display = 'block';
         navHome.classList.remove('active');
         navExplore.classList.add('active');
+        clearShortsPreviewIframes();
         renderExploreResults();
         setTimeout(() => searchInput.focus(), 50);
     } else {
@@ -224,6 +282,7 @@ function switchTab(tab) {
         homeView.style.display = 'block';
         navExplore.classList.remove('active');
         navHome.classList.add('active');
+        attachShortsAutoPreview();
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -235,6 +294,8 @@ function openVideoPopup(card) {
     const thumbSrc = card.querySelector('img')?.getAttribute('src') || '';
     const isShort = card.classList.contains('shorts-card');
     const videoId = card.getAttribute('data-video-id') || extractYouTubeId(url);
+
+    clearShortsPreviewIframes();
 
     modalPlatformBadge.textContent = platform;
     modalVideoTitle.textContent = title;
@@ -279,6 +340,9 @@ function closePopup() {
     }
     if (modalPreviewBanner) {
         modalPreviewBanner.style.display = '';
+    }
+    if (homeView && homeView.style.display !== 'none') {
+        attachShortsAutoPreview();
     }
 }
 
@@ -556,6 +620,7 @@ async function loadYouTubeAuto() {
             if (shortsSection) {
                 shortsSection.style.display = finalShortCards.length ? '' : 'none';
             }
+            attachShortsAutoPreview();
         }
 
         rebuildCatalogFromHome();
