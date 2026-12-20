@@ -249,7 +249,7 @@ async function loadSupabasePosts() {
     const hasConfig =
         SUPABASE_URL.startsWith('https://') &&
         SUPABASE_PUBLISHABLE_KEY &&
-        SUPABASE_PUBLISHABLE_KEY !== 'MASUKKAN_PUBLISHABLE_KEY_PENUH';
+        SUPABASE_PUBLISHABLE_KEY !== 'sb_publishable_77CEX_bYsoGKIhr3pu-aIg_NR09PKll';
 
     if (!hasConfig) {
         console.info('SUPABASE_PUBLISHABLE_KEY belum dimasukkan — melangkau muatan Supabase.');
