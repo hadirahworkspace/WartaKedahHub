@@ -24,30 +24,62 @@ const chatForm = document.getElementById('chatForm');
 const chatInput = document.getElementById('chatInput');
 const chatMessages = document.getElementById('chatMessages');
 
-// Gantikan nilai ini dengan API Key YouTube Data API v3 anda
+// YouTube Data API v3
 const YT_API_KEY = 'AIzaSyBrhol2dZ_vBlOAzTIJjNMk6Kgz1k97P_0';
 const YT_UPLOADS_PLAYLIST_ID = 'UUc-TD_BkAwnxjZNkenOFI_A';
 
+// Supabase (RLS baca sahaja pada public.social_posts)
+const SUPABASE_URL = 'https://wzokrgrasuiiqherdooo.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'MASUKKAN_PUBLISHABLE_KEY_PENUH';
+
 let catalogItems = [];
+let supabaseCatalogItems = [];
 
 function escapeHtml(text = '') {
     return String(text)
         .replace(/&/g, '&')
         .replace(/</g, '<')
         .replace(/>/g, '>')
-        .replace(/"/g, '"');
+        .replace(/"/g, '"')
+        .replace(/'/g, ''');
+}
+
+function sanitizeUrl(url = '') {
+    const trimmed = String(url || '').trim();
+    if (!trimmed) return '#';
+    if (trimmed.startsWith('https://placehold.co/')) return trimmed;
+    try {
+        const parsed = new URL(trimmed);
+        if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+            return parsed.href;
+        }
+    } catch (_) {
+        // Abaikan URL tidak sah
+    }
+    return '#';
+}
+
+function formatPlatformLabel(platform = '') {
+    const key = String(platform).toLowerCase().trim();
+    const map = {
+        facebook: 'Facebook',
+        instagram: 'Instagram',
+        tiktok: 'TikTok',
+        youtube: 'YouTube'
+    };
+    return map[key] || (platform ? String(platform) : 'Social');
 }
 
 function buildCardHtml(item) {
     const safeTitle = escapeHtml(item.title);
-    const safeUrl = escapeHtml(item.url);
+    const safeUrl = escapeHtml(sanitizeUrl(item.url));
     const safePlatform = escapeHtml(item.platform);
-    const safeImage = escapeHtml(item.image);
-    const safeFallback = escapeHtml(item.fallback);
+    const safeImage = escapeHtml(sanitizeUrl(item.image));
+    const safeFallback = escapeHtml(sanitizeUrl(item.fallback || 'https://placehold.co/300x200/334155/ffffff?text=Warta+Kedah'));
     const safeName = escapeHtml(item.keywords);
 
     return `
-        <a href="${safeUrl}" target="_blank" class="content-card" data-platform="${safePlatform}" data-title="${safeTitle}" data-name="${safeName}">
+        <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="content-card" data-platform="${safePlatform}" data-title="${safeTitle}" data-name="${safeName}">
             <div class="img-container">
                 <img src="${safeImage}" alt="${safeTitle}" onerror="this.src='${safeFallback}'">
                 <div class="play-overlay"><i class="fa-solid fa-play"></i></div>
@@ -58,8 +90,11 @@ function buildCardHtml(item) {
 }
 
 function rebuildCatalogFromHome() {
-    const homeCards = Array.from(contentSections.querySelectorAll('.content-card'));
-    catalogItems = homeCards.map(card => ({
+    const homeCards = contentSections
+        ? Array.from(contentSections.querySelectorAll('.content-card'))
+        : [];
+
+    const domItems = homeCards.map(card => ({
         platform: card.getAttribute('data-platform') || 'Video',
         title: card.querySelector('p')?.textContent?.trim() || 'Video Warta Kedah',
         url: card.getAttribute('href') || '#',
@@ -67,6 +102,12 @@ function rebuildCatalogFromHome() {
         fallback: 'https://placehold.co/300x200/334155/ffffff?text=Warta+Kedah',
         keywords: card.getAttribute('data-name') || ''
     }));
+
+    // Elak pendua jika kad Supabase sudah dirender ke dalam #supabaseScroll
+    const seenUrls = new Set(domItems.map(i => i.url));
+    const extraSupabaseItems = supabaseCatalogItems.filter(i => !seenUrls.has(i.url));
+
+    catalogItems = [...domItems, ...extraSupabaseItems];
     renderExploreResults();
 }
 
@@ -124,11 +165,11 @@ function openVideoPopup(card) {
 
     modalPlatformBadge.textContent = platform;
     modalVideoTitle.textContent = title;
-    modalExternalLink.href = url;
+    modalExternalLink.href = sanitizeUrl(url);
     modalExternalLink.innerHTML = `<span>Tonton di ${escapeHtml(platform)}</span> <i class="fa-solid fa-arrow-up-right-from-square"></i>`;
 
-    if (thumbSrc) {
-        modalPreviewBanner.style.backgroundImage = `url('${thumbSrc.replace(/'/g, '%27')}')`;
+    if (thumbSrc && sanitizeUrl(thumbSrc) !== '#') {
+        modalPreviewBanner.style.backgroundImage = `url('${encodeURI(thumbSrc).replace(/'/g, '%27')}')`;
     } else {
         modalPreviewBanner.style.backgroundImage = 'none';
     }
@@ -199,6 +240,82 @@ chatForm.addEventListener('submit', async (e) => {
     }
 });
 
+// ---------------------------------------------------------
+// Supabase: tarik jadual social_posts
+// ---------------------------------------------------------
+async function loadSupabasePosts() {
+    const sbScroll = document.getElementById('supabaseScroll');
+
+    const hasConfig =
+        SUPABASE_URL.startsWith('https://') &&
+        SUPABASE_PUBLISHABLE_KEY &&
+        SUPABASE_PUBLISHABLE_KEY !== 'MASUKKAN_PUBLISHABLE_KEY_PENUH';
+
+    if (!hasConfig) {
+        console.info('SUPABASE_PUBLISHABLE_KEY belum dimasukkan — melangkau muatan Supabase.');
+        rebuildCatalogFromHome();
+        return;
+    }
+
+    const endpoint =
+        `${SUPABASE_URL}/rest/v1/social_posts` +
+        `?is_published=eq.true` +
+        `&order=published_at.desc` +
+        `&select=id,platform,title,summary,url,thumbnail_url,published_at`;
+
+    try {
+        const res = await fetch(endpoint, {
+            method: 'GET',
+            headers: {
+                apikey: SUPABASE_PUBLISHABLE_KEY,
+                Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+                Accept: 'application/json'
+            }
+        });
+
+        if (!res.ok) {
+            throw new Error(`Supabase HTTP ${res.status}`);
+        }
+
+        const rows = await res.json();
+        if (!Array.isArray(rows) || rows.length === 0) {
+            rebuildCatalogFromHome();
+            return;
+        }
+
+        supabaseCatalogItems = rows.map(row => {
+            const platformLabel = formatPlatformLabel(row.platform);
+            const title = row.title || 'Hantaran Warta Kedah';
+            const summary = row.summary || '';
+            const safeUrl = sanitizeUrl(row.url);
+            const thumb = row.thumbnail_url && sanitizeUrl(row.thumbnail_url) !== '#'
+                ? row.thumbnail_url
+                : `https://placehold.co/300x200/0f172a/ffffff?text=${encodeURIComponent(platformLabel)}`;
+
+            return {
+                platform: platformLabel,
+                title,
+                url: safeUrl,
+                image: thumb,
+                fallback: 'https://placehold.co/300x200/334155/ffffff?text=Warta+Kedah',
+                keywords: `${title.toLowerCase()} ${summary.toLowerCase()} ${(row.platform || '').toLowerCase()} warta kedah`
+            };
+        });
+
+        if (sbScroll) {
+            sbScroll.innerHTML = supabaseCatalogItems.map(buildCardHtml).join('');
+        }
+
+        rebuildCatalogFromHome();
+    } catch (err) {
+        console.warn('Ralat tarik data Supabase:', err);
+        rebuildCatalogFromHome();
+    }
+}
+
+// ---------------------------------------------------------
+// YouTube Data API v3
+// ---------------------------------------------------------
 async function fetchAllYouTubePlaylistItems(playlistId, apiKey) {
     let allItems = [];
     let pageToken = '';
@@ -227,7 +344,7 @@ async function loadYouTubeAuto() {
     const ytScroll = document.getElementById('youtubeScroll');
     if (!ytScroll) return;
 
-    if (!YT_API_KEY || YT_API_KEY === 'MASUKKAN_YT_API_KEY') {
+    if (!YT_API_KEY || YT_API_KEY === 'MASUKKAN KEY' || YT_API_KEY === 'MASUKKAN_YT_API_KEY') {
         console.info('YT_API_KEY belum dimasukkan — mengekalkan kad sandaran YouTube.');
         rebuildCatalogFromHome();
         return;
@@ -274,4 +391,5 @@ async function loadYouTubeAuto() {
 }
 
 rebuildCatalogFromHome();
+loadSupabasePosts();
 loadYouTubeAuto();
