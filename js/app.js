@@ -251,9 +251,12 @@ chatForm.addEventListener('submit', async (e) => {
 async function loadSupabasePosts() {
     const sbScroll = document.getElementById('supabaseScroll');
 
+    const cleanUrl = (SUPABASE_URL || '').trim().replace(/\/+$/, '');
+    const cleanKey = (SUPABASE_PUBLISHABLE_KEY || '').trim();
+
     const hasConfig =
-        Boolean(SUPABASE_URL && SUPABASE_URL.startsWith('https://')) &&
-        Boolean(SUPABASE_PUBLISHABLE_KEY && SUPABASE_PUBLISHABLE_KEY.trim() !== '');
+        Boolean(cleanUrl && cleanUrl.startsWith('https://')) &&
+        Boolean(cleanKey);
 
     if (!hasConfig) {
         console.info('SUPABASE_PUBLISHABLE_KEY belum dimasukkan — melangkau muatan Supabase.');
@@ -262,23 +265,30 @@ async function loadSupabasePosts() {
     }
 
     const endpoint =
-        `${SUPABASE_URL}/rest/v1/social_posts` +
+        `${cleanUrl}/rest/v1/social_posts` +
         `?is_published=eq.true` +
         `&order=published_at.desc` +
         `&select=id,platform,title,summary,url,thumbnail_url,published_at`;
 
+    const headers = {
+        apikey: cleanKey,
+        Accept: 'application/json'
+    };
+
+    // Kunci sb_publishable_* tidak dihantar sebagai Bearer JWT; kunci JWT klasik (eyJ...) boleh dihantar.
+    if (!cleanKey.startsWith('sb_publishable_') && !cleanKey.startsWith('sb_secret_')) {
+        headers.Authorization = `Bearer ${cleanKey}`;
+    }
+
     try {
         const res = await fetch(endpoint, {
             method: 'GET',
-            headers: {
-                apikey: SUPABASE_PUBLISHABLE_KEY,
-                Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
-                Accept: 'application/json'
-            }
+            headers
         });
 
         if (!res.ok) {
-            throw new Error(`Supabase HTTP ${res.status}`);
+            const errBody = await res.text().catch(() => '');
+            throw new Error(`Supabase HTTP ${res.status}${errBody ? `: ${errBody}` : ''}`);
         }
 
         const rows = await res.json();
