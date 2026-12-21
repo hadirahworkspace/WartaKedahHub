@@ -41,6 +41,36 @@ let supabaseGroupedItems = {
     instagram: []
 };
 let shortsPreviewObserver = null;
+let kedahMap = null;
+let kedahMarkersLayer = null;
+
+// Senarai lokasi untuk peta di Explore (tambah koordinat baharu di sini)
+const KEDAH_SPOTS = [
+    {
+        title: 'MD2 Botanic Cafe, Changlun',
+        district: 'Kubang Pasu',
+        lat: 6.4335,
+        lng: 100.4315,
+        url: 'https://youtu.be/-v3-ao1a7-U?si=6CCyEoeCAumShiCK',
+        image: 'https://img.youtube.com/vi/-v3-ao1a7-U/mqdefault.jpg'
+    },
+    {
+        title: 'Bukit Telipong',
+        district: 'Kubang Pasu',
+        lat: 6.3890,
+        lng: 100.5120,
+        url: 'https://youtu.be/TDKvUk8w9aQ?si=M-XYd33l2BqWm5-i',
+        image: 'https://img.youtube.com/vi/TDKvUk8w9aQ/mqdefault.jpg'
+    },
+    {
+        title: 'Gua Sireh, Baling',
+        district: 'Baling',
+        lat: 5.6780,
+        lng: 100.9160,
+        url: 'https://youtu.be/z_tV4_pLFB4?si=UKrVdALcB7EoRbSB',
+        image: 'https://img.youtube.com/vi/z_tV4_pLFB4/mqdefault.jpg'
+    }
+];
 
 function escapeHtml(text = '') {
     const AMP = String.fromCharCode(38) + 'amp;';
@@ -218,6 +248,51 @@ function attachShortsAutoPreview() {
     cards.forEach(card => shortsPreviewObserver.observe(card));
 }
 
+function initKedahMap() {
+    const mapEl = document.getElementById('kedahExploreMap');
+    if (!mapEl || typeof L === 'undefined') return;
+
+    if (!kedahMap) {
+        kedahMap = L.map('kedahExploreMap').setView([6.1248, 100.3678], 9);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '© OpenStreetMap'
+        }).addTo(kedahMap);
+        kedahMarkersLayer = L.layerGroup().addTo(kedahMap);
+    }
+
+    renderKedahMarkers(searchInput.value);
+    setTimeout(() => kedahMap.invalidateSize(), 150);
+}
+
+function renderKedahMarkers(query = '') {
+    if (!kedahMarkersLayer) return;
+    kedahMarkersLayer.clearLayers();
+
+    const q = String(query || '').toLowerCase().trim();
+    const list = KEDAH_SPOTS.filter(spot =>
+        !q || `${spot.title} ${spot.district}`.toLowerCase().includes(q)
+    );
+
+    list.forEach(spot => {
+        const marker = L.marker([spot.lat, spot.lng]);
+        const popupHtml = `
+            <div class="map-popup-card">
+                <img src="${escapeHtml(spot.image)}" alt="${escapeHtml(spot.title)}">
+                <div>
+                    <strong style="font-size:12px;color:#0f172a;">${escapeHtml(spot.title)}</strong>
+                    <div style="font-size:11px;color:#64748b;">${escapeHtml(spot.district)}</div>
+                    <a href="${escapeHtml(sanitizeUrl(spot.url))}" target="_blank" rel="noopener noreferrer" class="map-popup-btn">
+                        Buka Video
+                    </a>
+                </div>
+            </div>
+        `;
+        marker.bindPopup(popupHtml);
+        marker.addTo(kedahMarkersLayer);
+    });
+}
+
 function rebuildCatalogFromHome() {
     const homeCards = contentSections
         ? Array.from(contentSections.querySelectorAll('.content-card'))
@@ -247,6 +322,7 @@ function renderExploreResults() {
         exploreHint.style.display = 'none';
         exploreResults.innerHTML = '';
         noResult.style.display = 'none';
+        renderKedahMarkers('');
         return;
     }
 
@@ -266,6 +342,8 @@ function renderExploreResults() {
         exploreResults.innerHTML = '';
         noResult.style.display = 'block';
     }
+
+    renderKedahMarkers(filter);
 }
 
 function switchTab(tab) {
@@ -276,6 +354,7 @@ function switchTab(tab) {
         navExplore.classList.add('active');
         clearShortsPreviewIframes();
         renderExploreResults();
+        initKedahMap();
         setTimeout(() => searchInput.focus(), 50);
     } else {
         exploreView.style.display = 'none';
@@ -406,8 +485,7 @@ chatForm.addEventListener('submit', async (e) => {
 });
 
 // ---------------------------------------------------------
-// Hantaran Supabase tidak lagi disuntik ke seksyen Home
-// (kekal dalam supabaseCatalogItems untuk Search & AI)
+// Hantaran Supabase tidak disuntik ke Home (kekal untuk Search & AI)
 // ---------------------------------------------------------
 function applySupabaseToSections(targetPlatform = null) {
     const sbSection = document.getElementById('supabaseSection');
@@ -417,9 +495,6 @@ function applySupabaseToSections(targetPlatform = null) {
     void targetPlatform;
 }
 
-// ---------------------------------------------------------
-// Supabase: tarik jadual social_posts
-// ---------------------------------------------------------
 async function loadSupabasePosts() {
     const sbSection = document.getElementById('supabaseSection');
     const sbScroll = document.getElementById('supabaseScroll');
