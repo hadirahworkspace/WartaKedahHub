@@ -25,6 +25,8 @@ const chatForm = document.getElementById('chatForm');
 const chatInput = document.getElementById('chatInput');
 const chatMessages = document.getElementById('chatMessages');
 
+const btnMyLocation = document.getElementById('btnMyLocation');
+
 const YT_UPLOADS_PLAYLIST_ID = 'UUc-TD_BkAwnxjZNkenOFI_A';
 
 const SUPABASE_URL = 'https://wzokrgrasuiiqherdooo.supabase.co';
@@ -41,6 +43,7 @@ let supabaseGroupedItems = {
 let shortsPreviewObserver = null;
 let kedahMap = null;
 let kedahMarkersLayer = null;
+let userLocationMarker = null;
 
 const KEDAH_SPOTS = [
     {
@@ -268,6 +271,46 @@ function openSpotInModal(spot) {
     openVideoPopup(fakeCard);
 }
 
+function locateMeOnMap() {
+    if (!navigator.geolocation) {
+        alert('Pelayar ini tidak menyokong pengesanan lokasi.');
+        return;
+    }
+
+    initKedahMap();
+    if (btnMyLocation) btnMyLocation.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Mengesan...';
+
+    navigator.geolocation.getCurrentPosition(
+        (pos) => {
+            const lat = pos.coords.latitude;
+            const lng = pos.coords.longitude;
+
+            if (userLocationMarker) {
+                kedahMap.removeLayer(userLocationMarker);
+            }
+
+            userLocationMarker = L.circleMarker([lat, lng], {
+                radius: 8,
+                color: '#ffffff',
+                weight: 2,
+                fillColor: '#2563eb',
+                fillOpacity: 1
+            })
+                .addTo(kedahMap)
+                .bindPopup('<strong style="font-size:12px;">Lokasi anda di sini</strong>')
+                .openPopup();
+
+            kedahMap.setView([lat, lng], 12, { animate: true });
+            if (btnMyLocation) btnMyLocation.innerHTML = '<i class="fa-solid fa-crosshairs"></i> Lokasi Saya';
+        },
+        () => {
+            alert('Tidak dapat mengesan lokasi. Pastikan kebenaran lokasi (GPS) dibenarkan.');
+            if (btnMyLocation) btnMyLocation.innerHTML = '<i class="fa-solid fa-crosshairs"></i> Lokasi Saya';
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+    );
+}
+
 function initKedahMap() {
     const mapEl = document.getElementById('kedahExploreMap');
     if (!mapEl) return;
@@ -304,6 +347,7 @@ function renderKedahMarkers(query = '') {
     list.forEach((spot, idx) => {
         const marker = L.marker([spot.lat, spot.lng]);
         const btnId = `map-open-btn-${idx}`;
+        const gmapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${spot.lat},${spot.lng}`)}`;
 
         const popupHtml = `
             <div class="map-popup-card">
@@ -311,14 +355,19 @@ function renderKedahMarkers(query = '') {
                 <div class="map-popup-meta">
                     <div class="map-popup-title">${escapeHtml(spot.title)}</div>
                     <div class="map-popup-district">${escapeHtml(spot.district)}</div>
-                    <button type="button" class="map-popup-btn" id="${btnId}">
-                        <i class="fa-solid fa-play"></i> Buka Video
-                    </button>
+                    <div class="map-popup-actions">
+                        <button type="button" class="map-popup-btn" id="${btnId}">
+                            <i class="fa-solid fa-play"></i> Buka Video
+                        </button>
+                        <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" class="map-dir-btn">
+                            <i class="fa-solid fa-diamond-turn-right"></i> Pergi ke Sini
+                        </a>
+                    </div>
                 </div>
             </div>
         `;
 
-        marker.bindPopup(popupHtml, { maxWidth: 280 });
+        marker.bindPopup(popupHtml, { maxWidth: 300 });
         marker.on('popupopen', () => {
             const btn = document.getElementById(btnId);
             if (btn) {
@@ -479,6 +528,10 @@ function closePopup() {
 navHome.addEventListener('click', () => switchTab('home'));
 navExplore.addEventListener('click', () => switchTab('explore'));
 searchInput.addEventListener('input', renderExploreResults);
+
+if (btnMyLocation) {
+    btnMyLocation.addEventListener('click', locateMeOnMap);
+}
 
 document.querySelector('.app-shell').addEventListener('click', function(e) {
     const card = e.target.closest('.content-card');
