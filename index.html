@@ -1,869 +1,710 @@
-<!DOCTYPE html>
-<html lang="ms">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Warta Kedah Social Hub</title>
-    <!-- Google Fonts & FontAwesome Icons -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Inter', sans-serif;
-        }
-
-        body {
-            background: #f8fafc;
-            color: #1e293b;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .app-shell {
-            width: 100%;
-            max-width: 540px;
-            margin: 0 auto;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            background: #fafafa;
-            min-height: 100vh;
-        }
-
-        /* Kandungan Utama */
-        .app-container {
-            flex: 1;
-            padding: 20px 18px 84px;
-            scrollbar-width: thin;
-            scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
-        }
-
-        .app-container::-webkit-scrollbar {
-            width: 3px;
-        }
-
-        .app-container::-webkit-scrollbar-track {
-            background: transparent;
-        }
-
-        .app-container::-webkit-scrollbar-thumb {
-            background: rgba(148, 163, 184, 0.35);
-            border-radius: 999px;
-        }
-
-        /* Tajuk Atas */
-        .app-header {
-            text-align: center;
-            margin-bottom: 18px;
-        }
-
-        .app-header h2 {
-            font-size: 22px;
-            font-weight: 700;
-            color: #0f172a;
-        }
-
-        /* Bar Carian */
-        .search-box {
-            position: relative;
-            margin-bottom: 16px;
-        }
-
-        .search-box input {
-            width: 100%;
-            padding: 11px 16px 11px 40px;
-            border-radius: 12px;
-            border: 1px solid #e2e8f0;
-            background: #ffffff;
-            font-size: 13px;
-            outline: none;
-            transition: all 0.25s;
-        }
-
-        .search-box input:focus {
-            background: #ffffff;
-            border-color: #3b82f6;
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
-        }
-
-        .search-box i {
-            position: absolute;
-            left: 14px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #94a3b8;
-            font-size: 13px;
-        }
-
-        /* Seksyen Platform Media Sosial */
-        .platform-section {
-            margin-bottom: 22px;
-        }
-
-        .platform-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 10px;
-        }
-
-        .platform-title-link {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 15px;
-            font-weight: 600;
-            color: #1e293b;
-            text-decoration: none;
-            transition: opacity 0.2s;
-        }
-
-        .platform-title-link:hover {
-            opacity: 0.85;
-            color: #3b82f6;
-        }
-
-        .platform-logo-img {
-            width: 26px;
-            height: 26px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 1px solid rgba(0, 0, 0, 0.1);
-        }
-
-        .platform-title-link .arrow-icon {
-            font-size: 12px;
-            color: #94a3b8;
-        }
-
-        /* Susunan Kad Mendatar (Horizontal Scroll) */
-        .cards-scroll {
-            display: flex;
-            gap: 10px;
-            overflow-x: auto;
-            padding-bottom: 6px;
-            align-items: stretch;
-            scrollbar-width: thin;
-            scrollbar-color: rgba(148, 163, 184, 0.4) transparent;
-        }
-
-        .cards-scroll::-webkit-scrollbar {
-            height: 3px;
-        }
-
-        .cards-scroll::-webkit-scrollbar-track {
-            background: transparent;
-        }
-
-        .cards-scroll::-webkit-scrollbar-thumb {
-            background: rgba(148, 163, 184, 0.4);
-            border-radius: 999px;
-        }
-
-        /* Saiz Kad Seragam Pada Baris Mendatar */
-        .cards-scroll .content-card {
-            flex: 0 0 140px;
-            width: 140px;
-            min-width: 140px;
-            max-width: 140px;
-        }
-
-        /* Kad YouTube Shorts (Nisbah 9:16) */
-        .shorts-scroll {
-            gap: 12px;
-        }
-
-        .shorts-scroll .content-card.shorts-card {
-            flex: 0 0 155px;
-            width: 155px;
-            min-width: 155px;
-            max-width: 155px;
-        }
-
-        .shorts-card .img-container {
-            height: auto;
-            aspect-ratio: 9 / 16;
-        }
-
-        .content-card {
-            background: #ffffff;
-            border-radius: 12px;
-            overflow: hidden;
-            border: 1px solid #e2e8f0;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
-            text-decoration: none;
-            color: inherit;
-            transition: transform 0.2s;
-            display: flex;
-            flex-direction: column;
-            cursor: pointer;
-        }
-
-        .content-card:hover {
-            transform: translateY(-2px);
-        }
-
-        .img-container {
-            width: 100%;
-            height: 90px;
-            position: relative;
-            background: #e2e8f0;
-            flex-shrink: 0;
-        }
-
-        .img-container img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-        }
-
-        .play-overlay {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background: rgba(0, 0, 0, 0.65);
-            color: #fff;
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 11px;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
-        }
-
-        .content-card-body {
-            padding: 8px;
-            min-height: 44px;
-            flex: 1;
-            display: flex;
-            align-items: flex-start;
-        }
-
-        .content-card-body p {
-            font-size: 11px;
-            font-weight: 500;
-            color: #334155;
-            line-height: 1.3;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-        }
-
-        /* Paparan Hasil Carian di Explore */
-        .explore-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 10px;
-            align-items: stretch;
-        }
-
-        .explore-grid .content-card {
-            min-width: 0;
-            max-width: none;
-            width: 100%;
-        }
-
-        .explore-placeholder {
-            text-align: center;
-            padding: 44px 16px;
-            color: #94a3b8;
-            font-size: 12px;
-        }
-
-        .explore-placeholder i {
-            font-size: 28px;
-            margin-bottom: 10px;
-            display: block;
-            color: #cbd5e1;
-        }
-
-        .explore-hint {
-            font-size: 11px;
-            color: #64748b;
-            margin-bottom: 10px;
-            display: none;
-        }
-
-        .no-result {
-            text-align: center;
-            padding: 18px 14px;
-            color: #64748b;
-            font-size: 12px;
-            display: none;
-            background: #ffffff;
-            border-radius: 14px;
-            border: 1px dashed #cbd5e1;
-            margin-top: 8px;
-        }
-
-        /* Menu Bawah (Home & Explore) */
-        .bottom-nav {
-            position: fixed;
-            bottom: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 100%;
-            max-width: 540px;
-            height: 60px;
-            background: #ffffff;
-            border-top: 1px solid #e2e8f0;
-            display: flex;
-            justify-content: space-around;
-            align-items: center;
-            z-index: 50;
-        }
-
-        .nav-item {
-            background: transparent;
-            border: none;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-decoration: none;
-            color: #64748b;
-            font-size: 11px;
-            gap: 3px;
-            cursor: pointer;
-        }
-
-        .nav-item i {
-            font-size: 18px;
-        }
-
-        .nav-item.active {
-            color: #3b82f6;
-            font-weight: 600;
-        }
-
-        /* Popup Pratonton Video & Pemain Shorts 9:16 */
-        .video-modal-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.78);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-            z-index: 999;
-            backdrop-filter: blur(3px);
-        }
-
-        .video-modal-overlay.open {
-            display: flex;
-        }
-
-        .video-modal-box {
-            width: 100%;
-            max-width: 420px;
-            background: #ffffff;
-            border-radius: 18px;
-            overflow: hidden;
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
-            animation: popIn 0.2s ease-out;
-        }
-
-        @keyframes popIn {
-            from { transform: scale(0.94); opacity: 0; }
-            to { transform: scale(1); opacity: 1; }
-        }
-
-        .video-modal-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 12px 14px;
-            border-bottom: 1px solid #eee;
-            gap: 10px;
-        }
-
-        .video-modal-badge {
-            font-size: 11px;
-            font-weight: 700;
-            color: #3b82f6;
-            background: #eff6ff;
-            padding: 3px 8px;
-            border-radius: 999px;
-            flex-shrink: 0;
-        }
-
-        .video-modal-close {
-            background: #f1f5f9;
-            border: none;
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            cursor: pointer;
-            color: #334155;
-            font-size: 13px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .video-modal-close:hover {
-            background: #e2e8f0;
-        }
-
-        .shorts-embed-wrap {
-            width: 100%;
-            max-width: 340px;
-            aspect-ratio: 9 / 16;
-            margin: 12px auto 0;
-            border-radius: 14px;
-            overflow: hidden;
-            background: #000;
-        }
-
-        .shorts-embed-wrap iframe {
-            width: 100%;
-            height: 100%;
-            border: 0;
-            display: block;
-        }
-
-        .preview-banner {
-            width: 100%;
-            aspect-ratio: 16 / 9;
-            position: relative;
-            background-color: #111827;
-            background-size: cover;
-            background-position: center;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .preview-banner::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.45);
-        }
-
-        .preview-play-circle {
-            position: relative;
-            z-index: 1;
-            width: 52px;
-            height: 52px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.92);
-            color: #111827;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 18px;
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
-        }
-
-        .video-modal-footer {
-            padding: 14px;
-        }
-
-        .video-modal-title {
-            font-size: 13px;
-            font-weight: 600;
-            color: #1e293b;
-            line-height: 1.4;
-            margin-bottom: 12px;
-        }
-
-        .external-watch-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            width: 100%;
-            padding: 10px 12px;
-            border-radius: 10px;
-            background: #2563eb;
-            color: #ffffff;
-            text-decoration: none;
-            font-size: 12px;
-            font-weight: 600;
-        }
-
-        .external-watch-btn:hover {
-            background: #1d4ed8;
-        }
-
-        /* Butang & Tetingkap Chatbot AI */
-        .chat-fab {
-            position: fixed;
-            right: 18px;
-            bottom: 76px;
-            width: 48px;
-            height: 48px;
-            border-radius: 50%;
-            border: none;
-            background: #2563eb;
-            color: #ffffff;
-            font-size: 18px;
-            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
-            cursor: pointer;
-            z-index: 60;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .chat-drawer {
-            position: fixed;
-            right: 16px;
-            bottom: 134px;
-            width: calc(100% - 32px);
-            max-width: 380px;
-            max-height: 420px;
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 16px;
-            box-shadow: 0 14px 34px rgba(15, 23, 42, 0.16);
-            display: none;
-            flex-direction: column;
-            overflow: hidden;
-            z-index: 70;
-        }
-
-        .chat-drawer.open {
-            display: flex;
-        }
-
-        .chat-header {
-            padding: 12px 14px;
-            background: #0f172a;
-            color: #ffffff;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            font-size: 13px;
-            font-weight: 600;
-        }
-
-        .chat-messages {
-            flex: 1;
-            padding: 12px;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            background: #f8fafc;
-        }
-
-        .chat-msg {
-            max-width: 85%;
-            padding: 9px 12px;
-            border-radius: 12px;
-            font-size: 12px;
-            line-height: 1.45;
-            white-space: pre-line;
-        }
-
-        .chat-msg.bot {
-            align-self: flex-start;
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            color: #1e293b;
-        }
-
-        .chat-msg.user {
-            align-self: flex-end;
-            background: #2563eb;
-            color: #ffffff;
-        }
-
-        .chat-form {
-            display: flex;
-            gap: 8px;
-            padding: 10px;
-            border-top: 1px solid #e2e8f0;
-            background: #ffffff;
-        }
-
-        .chat-form input {
-            flex: 1;
-            padding: 9px 12px;
-            border-radius: 10px;
-            border: 1px solid #cbd5e1;
-            font-size: 12px;
-            outline: none;
-        }
-
-        .chat-form button {
-            padding: 0 14px;
-            border-radius: 10px;
-            border: none;
-            background: #2563eb;
-            color: #ffffff;
-            font-size: 12px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-    </style>
-</head>
-<body>
-
-    <div class="app-shell">
-        <div class="app-container" id="appScrollArea">
-
-            <!-- PAPARAN HOME (Tanpa kotak carian) -->
-            <div id="homeView">
-                <div class="app-header">
-                    <h2>Warta Kedah</h2>
-                </div>
-
-                <div id="contentSections">
-
-                    <!-- 0. Seksyen Terkini (Supabase - disembunyikan dari Home, kekal untuk Search/AI) -->
-                    <div class="platform-section" id="supabaseSection" style="display:none;">
-                        <div class="platform-header">
-                            <span class="platform-title-link">
-                                <i class="fa-solid fa-bolt" style="color:#2563eb;width:26px;text-align:center;"></i>
-                                <span>Terkini</span>
-                            </span>
-                        </div>
-                        <div class="cards-scroll" id="supabaseScroll"></div>
-                    </div>
-
-                    <!-- 1. Seksyen Facebook -->
-                    <div class="platform-section">
-                        <div class="platform-header">
-                            <a href="https://www.facebook.com/umkkedah?" target="_blank" rel="noopener noreferrer" class="platform-title-link">
-                                <img src="assets/WartaKedahFacebook.jpg" alt="Facebook Logo" class="platform-logo-img" onerror="this.src='https://placehold.co/100x100/1877f2/ffffff?text=FB'">
-                                <span>Facebook</span>
-                                <i class="fa-solid fa-chevron-right arrow-icon"></i>
-                            </a>
-                        </div>
-                        <div class="cards-scroll" id="facebookScroll">
-                            <a href="https://fb.watch/Kg44VVkiHL/?fs=e" target="_blank" rel="noopener noreferrer" class="content-card" data-platform="Facebook" data-name="perjumpaan dan penyampaian amanat oleh setiausaha kerajaan negeri kedah kepada kontinjen pegawai tadbir negeri kedah kcs sempena program peningkatan kerjaya pegawai tadbir negeri terengganu johor kedah dan kelantan tahun 2026 facebook warta kedah">
-                                <div class="img-container">
-                                    <img src="assets/Facebook1.jpg" alt="PERJUMPAAN DAN PENYAMPAIAN AMANAT OLEH SETIAUSAHA KERAJAAN NEGERI KEDAH" onerror="this.src='https://placehold.co/300x200/1877f2/ffffff?text=Facebook+1'">
-                                    <div class="play-overlay"><i class="fa-solid fa-play"></i></div>
-                                </div>
-                                <div class="content-card-body"><p>PERJUMPAAN DAN PENYAMPAIAN AMANAT OLEH SETIAUSAHA KERAJAAN NEGERI KEDAH KEPADA KONTINJEN PEGAWAI TADBIR NEGERI KEDAH (KCS) SEMPENA PROGRAM PENINGKATAN KERJAYA PEGAWAI TADBIR NEGERI TERENGGANU, JOHOR, KEDAH DAN KELANTAN TAHUN 2026</p></div>
-                            </a>
-                            <a href="https://fb.watch/Kg47ealo5B/?fs=e" target="_blank" rel="noopener noreferrer" class="content-card" data-platform="Facebook" data-name="majlis penyerahan hakmilik dan kunci rumah desa sejahtera perik mukim kurong hitam daerah padang terap facebook warta kedah">
-                                <div class="img-container">
-                                    <img src="assets/Facebook2.jpg" alt="MAJLIS PENYERAHAN HAKMILIK DAN KUNCI RUMAH DESA SEJAHTERA" onerror="this.src='https://placehold.co/300x200/1877f2/ffffff?text=Facebook+2'">
-                                    <div class="play-overlay"><i class="fa-solid fa-play"></i></div>
-                                </div>
-                                <div class="content-card-body"><p>MAJLIS PENYERAHAN HAKMILIK DAN KUNCI RUMAH DESA SEJAHTERA, PERIK, MUKIM KURONG HITAM, DAERAH PADANG TERAP</p></div>
-                            </a>
-                            <a href="https://fb.watch/Kg49X19y4K/?fs=e" target="_blank" rel="noopener noreferrer" class="content-card" data-platform="Facebook" data-name="sesi libat urus the greater kedah daerah pendang facebook warta kedah">
-                                <div class="img-container">
-                                    <img src="assets/Facebook3.jpg" alt="SESI LIBAT URUS THE GREATER KEDAH DAERAH PENDANG" onerror="this.src='https://placehold.co/300x200/1877f2/ffffff?text=Facebook+3'">
-                                    <div class="play-overlay"><i class="fa-solid fa-play"></i></div>
-                                </div>
-                                <div class="content-card-body"><p>SESI LIBAT URUS THE GREATER KEDAH DAERAH PENDANG</p></div>
-                            </a>
-                        </div>
-                    </div>
-
-                    <!-- 2. Seksyen YouTube (Auto Tarik Semua Video via YouTube Data API v3 + Kad Sandaran) -->
-                    <div class="platform-section">
-                        <div class="platform-header">
-                            <a href="https://www.youtube.com/@WartaKedah" target="_blank" rel="noopener noreferrer" class="platform-title-link">
-                                <img src="assets/WartaKedahYouTube.jpg" alt="YouTube Logo" class="platform-logo-img" onerror="this.src='https://placehold.co/100x100/ff0000/ffffff?text=YT'">
-                                <span>YouTube</span>
-                                <i class="fa-solid fa-chevron-right arrow-icon"></i>
-                            </a>
-                        </div>
-                        <div class="cards-scroll" id="youtubeScroll">
-                            <a href="https://youtu.be/-v3-ao1a7-U?si=6CCyEoeCAumShiCK" target="_blank" rel="noopener noreferrer" class="content-card" data-platform="YouTube" data-name="md2 botanic cafe changlun redah kedah nenas youtube video warta kedah">
-                                <div class="img-container">
-                                    <img src="https://img.youtube.com/vi/-v3-ao1a7-U/mqdefault.jpg" alt="MD2 Botanic Cafe Changlun">
-                                    <div class="play-overlay"><i class="fa-solid fa-play"></i></div>
-                                </div>
-                                <div class="content-card-body"><p>MD2 Botanic Cafe Changlun</p></div>
-                            </a>
-                            <a href="https://youtu.be/TDKvUk8w9aQ?si=M-XYd33l2BqWm5-i" target="_blank" rel="noopener noreferrer" class="content-card" data-platform="YouTube" data-name="sejuknya bukit telipong jom redah kubang pasu youtube video warta kedah">
-                                <div class="img-container">
-                                    <img src="https://img.youtube.com/vi/TDKvUk8w9aQ/mqdefault.jpg" alt="Sejuknya Bukit Telipong">
-                                    <div class="play-overlay"><i class="fa-solid fa-play"></i></div>
-                                </div>
-                                <div class="content-card-body"><p>Sejuknya Bukit Telipong</p></div>
-                            </a>
-                            <a href="https://youtu.be/z_tV4_pLFB4?si=UKrVdALcB7EoRbSB" target="_blank" rel="noopener noreferrer" class="content-card" data-platform="YouTube" data-name="gua sireh ada kepala singa baling jom redah youtube video warta kedah">
-                                <div class="img-container">
-                                    <img src="https://img.youtube.com/vi/z_tV4_pLFB4/mqdefault.jpg" alt="Gua Sireh Ada Kepala Singa?">
-                                    <div class="play-overlay"><i class="fa-solid fa-play"></i></div>
-                                </div>
-                                <div class="content-card-body"><p>Gua Sireh Ada Kepala Singa?</p></div>
-                            </a>
-                        </div>
-                    </div>
-
-                    <!-- 2b. Seksyen YouTube Shorts (Auto Asingkan #shorts dari YouTube) -->
-                    <div class="platform-section" id="shortsSection" style="display:none;">
-                        <div class="platform-header">
-                            <span class="platform-title-link">
-                                <i class="fa-solid fa-bolt" style="color:#ef4444;width:26px;text-align:center;"></i>
-                                <span>Shorts Warta Kedah</span>
-                            </span>
-                        </div>
-                        <div class="cards-scroll shorts-scroll" id="shortsScroll"></div>
-                    </div>
-
-                    <!-- 3. Seksyen TikTok -->
-                    <div class="platform-section">
-                        <div class="platform-header">
-                            <a href="https://www.tiktok.com/@warta_kedah?_r=1&_t=ZS-9AXMKyyEPWW" target="_blank" rel="noopener noreferrer" class="platform-title-link">
-                                <img src="assets/WartaKedahTikTok.jpg" alt="TikTok Logo" class="platform-logo-img" onerror="this.src='https://placehold.co/100x100/000000/ffffff?text=TT'">
-                                <span>TikTok</span>
-                                <i class="fa-solid fa-chevron-right arrow-icon"></i>
-                            </a>
-                        </div>
-                        <div class="cards-scroll" id="tiktokScroll">
-                            <a href="https://www.tt.site/t/ZSgdvWYEX/" target="_blank" rel="noopener noreferrer" class="content-card" data-platform="TikTok" data-name="le tour de langkawi 2026 peringkat kedua ltdl tiktok warta kedah">
-                                <div class="img-container">
-                                    <img src="assets/TikTok1.jpg" alt="LE TOUR DE LANGKAWI 2026 PERINGKAT KEDUA" onerror="this.src='https://placehold.co/300x200/000000/ffffff?text=TikTok+1'">
-                                    <div class="play-overlay"><i class="fa-solid fa-play"></i></div>
-                                </div>
-                                <div class="content-card-body"><p>LE TOUR DE LANGKAWI 2026 PERINGKAT KEDUA</p></div>
-                            </a>
-                            <a href="https://www.tt.site/t/ZSgdvurpg/" target="_blank" rel="noopener noreferrer" class="content-card" data-platform="TikTok" data-name="majlis jamuan rakyat sempena sambutan ulang tahun hari keputeraan kdymm tuanku sultan negeri kedah darul aman ke-84 di sekolah kebangsaan jeniang pusat gurun kedah tiktok warta">
-                                <div class="img-container">
-                                    <img src="assets/TikTok2.jpg" alt="MAJLIS JAMUAN RAKYAT SEMPENA SAMBUTAN ULANG TAHUN HARI KEPUTERAAN KDYMM TUANKU SULTAN NEGERI KEDAH DARUL AMAN KE-84" onerror="this.src='https://placehold.co/300x200/000000/ffffff?text=TikTok+2'">
-                                    <div class="play-overlay"><i class="fa-solid fa-play"></i></div>
-                                </div>
-                                <div class="content-card-body"><p>MAJLIS JAMUAN RAKYAT SEMPENA SAMBUTAN ULANG TAHUN HARI KEPUTERAAN KDYMM TUANKU SULTAN NEGERI KEDAH DARUL AMAN KE-84 DI SEKOLAH KEBANGSAAN JENIANG (PUSAT) GURUN, KEDAH</p></div>
-                            </a>
-                            <a href="https://www.tt.site/t/ZSgdvvUFE/" target="_blank" rel="noopener noreferrer" class="content-card" data-platform="TikTok" data-name="karnival pesta tanglung peringkat negeri kedah darul aman tahun 2026 tiktok warta">
-                                <div class="img-container">
-                                    <img src="assets/TikTok3.jpg" alt="KARNIVAL PESTA TANGLUNG PERINGKAT NEGERI KEDAH DARUL AMAN TAHUN 2026" onerror="this.src='https://placehold.co/300x200/000000/ffffff?text=TikTok+3'">
-                                    <div class="play-overlay"><i class="fa-solid fa-play"></i></div>
-                                </div>
-                                <div class="content-card-body"><p>KARNIVAL PESTA TANGLUNG PERINGKAT NEGERI KEDAH DARUL AMAN TAHUN 2026</p></div>
-                            </a>
-                        </div>
-                    </div>
-
-                    <!-- 4. Seksyen Instagram -->
-                    <div class="platform-section">
-                        <div class="platform-header">
-                            <a href="https://instagram.com/warta_kedah?psln=MTBnbzl1dDhxamkwcQ%3D%3D" target="_blank" rel="noopener noreferrer" class="platform-title-link">
-                                <img src="assets/WartaKedahInstagram.jpg" alt="Instagram Logo" class="platform-logo-img" onerror="this.src='https://placehold.co/100x100/e1306c/ffffff?text=IG'">
-                                <span>Instagram</span>
-                                <i class="fa-solid fa-chevron-right arrow-icon"></i>
-                            </a>
-                        </div>
-                        <div class="cards-scroll" id="instagramScroll">
-                            <a href="https://www.instagram.com/reel/Dd1TwZCv1TM/?exln=MXExYjJ6cXA4cWx5Ng==" target="_blank" rel="noopener noreferrer" class="content-card" data-platform="Instagram" data-name="le tour de langkawi 2026 peringkat kedua ltdl instagram reel warta kedah">
-                                <div class="img-container">
-                                    <img src="assets/Instagram1.jpg" alt="LE TOUR DE LANGKAWI 2026 PERINGKAT KEDUA" onerror="this.src='https://placehold.co/300x200/e1306c/ffffff?text=Instagram+1'">
-                                    <div class="play-overlay"><i class="fa-solid fa-play"></i></div>
-                                </div>
-                                <div class="content-card-body"><p>LE TOUR DE LANGKAWI 2026 PERINGKAT KEDUA</p></div>
-                            </a>
-                            <a href="https://www.instagram.com/reel/DdwGcXFMMoF/?dlrf=aG95aDZ3cmF3cnpj" target="_blank" rel="noopener noreferrer" class="content-card" data-platform="Instagram" data-name="majlis jamuan rakyat sempena sambutan ulang tahun hari keputeraan kdymm tuanku sultan negeri kedah darul aman ke-84 di sekolah kebangsaan jeniang pusat gurun kedah instagram reel warta">
-                                <div class="img-container">
-                                    <img src="assets/Instagram2.jpg" alt="MAJLIS JAMUAN RAKYAT SEMPENA SAMBUTAN ULANG TAHUN HARI KEPUTERAAN KDYMM TUANKU SULTAN NEGERI KEDAH DARUL AMAN KE-84" onerror="this.src='https://placehold.co/300x200/e1306c/ffffff?text=Instagram+2'">
-                                    <div class="play-overlay"><i class="fa-solid fa-play"></i></div>
-                                </div>
-                                <div class="content-card-body"><p>MAJLIS JAMUAN RAKYAT SEMPENA SAMBUTAN ULANG TAHUN HARI KEPUTERAAN KDYMM TUANKU SULTAN NEGERI KEDAH DARUL AMAN KE-84 DI SEKOLAH KEBANGSAAN JENIANG (PUSAT) GURUN, KEDAH</p></div>
-                            </a>
-                            <a href="https://www.instagram.com/reel/Ddt8-M9PiUv/?obrf=YzF4OXZwZXo2Mmsz" target="_blank" rel="noopener noreferrer" class="content-card" data-platform="Instagram" data-name="karnival pesta tanglung peringkat negeri kedah darul aman tahun 2026 instagram reel warta">
-                                <div class="img-container">
-                                    <img src="assets/Instagram3.jpg" alt="KARNIVAL PESTA TANGLUNG PERINGKAT NEGERI KEDAH DARUL AMAN TAHUN 2026" onerror="this.src='https://placehold.co/300x200/e1306c/ffffff?text=Instagram+3'">
-                                    <div class="play-overlay"><i class="fa-solid fa-play"></i></div>
-                                </div>
-                                <div class="content-card-body"><p>KARNIVAL PESTA TANGLUNG PERINGKAT NEGERI KEDAH DARUL AMAN TAHUN 2026</p></div>
-                            </a>
-                        </div>
-                    </div>
-
+const homeView = document.getElementById('homeView');
+const exploreView = document.getElementById('exploreView');
+const navHome = document.getElementById('navHome');
+const navExplore = document.getElementById('navExplore');
+
+const searchInput = document.getElementById('searchInput');
+const explorePlaceholder = document.getElementById('explorePlaceholder');
+const exploreResults = document.getElementById('exploreResults');
+const exploreHint = document.getElementById('exploreHint');
+const noResult = document.getElementById('noResult');
+const contentSections = document.getElementById('contentSections');
+
+const videoModal = document.getElementById('videoModal');
+const closeVideoModal = document.getElementById('closeVideoModal');
+const modalEmbedWrap = document.getElementById('modalEmbedWrap');
+const modalPreviewBanner = document.getElementById('modalPreviewBanner');
+const modalVideoTitle = document.getElementById('modalVideoTitle');
+const modalPlatformBadge = document.getElementById('modalPlatformBadge');
+const modalExternalLink = document.getElementById('modalExternalLink');
+
+const chatFab = document.getElementById('chatFab');
+const chatDrawer = document.getElementById('chatDrawer');
+const chatClose = document.getElementById('chatClose');
+const chatForm = document.getElementById('chatForm');
+const chatInput = document.getElementById('chatInput');
+const chatMessages = document.getElementById('chatMessages');
+
+// YouTube uploads playlist (kunci API disimpan di Vercel Env Var: YOUTUBE_API_KEY)
+const YT_UPLOADS_PLAYLIST_ID = 'UUc-TD_BkAwnxjZNkenOFI_A';
+
+// Supabase (RLS baca sahaja pada public.social_posts)
+const SUPABASE_URL = 'https://wzokrgrasuiiqherdooo.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_77CEX_bYsoGKIhr3pu-aIg_NR09PKll';
+
+let catalogItems = [];
+let supabaseCatalogItems = [];
+let supabaseGroupedItems = {
+    facebook: [],
+    youtube: [],
+    tiktok: [],
+    instagram: []
+};
+let shortsPreviewObserver = null;
+let kedahMap = null;
+let kedahMarkersLayer = null;
+
+// Senarai lokasi untuk peta di Explore (tambah koordinat baharu di sini)
+const KEDAH_SPOTS = [
+    {
+        title: 'MD2 Botanic Cafe, Changlun',
+        district: 'Kubang Pasu',
+        lat: 6.4335,
+        lng: 100.4315,
+        url: 'https://youtu.be/-v3-ao1a7-U?si=6CCyEoeCAumShiCK',
+        image: 'https://img.youtube.com/vi/-v3-ao1a7-U/mqdefault.jpg'
+    },
+    {
+        title: 'Bukit Telipong',
+        district: 'Kubang Pasu',
+        lat: 6.3890,
+        lng: 100.5120,
+        url: 'https://youtu.be/TDKvUk8w9aQ?si=M-XYd33l2BqWm5-i',
+        image: 'https://img.youtube.com/vi/TDKvUk8w9aQ/mqdefault.jpg'
+    },
+    {
+        title: 'Gua Sireh, Baling',
+        district: 'Baling',
+        lat: 5.6780,
+        lng: 100.9160,
+        url: 'https://youtu.be/z_tV4_pLFB4?si=UKrVdALcB7EoRbSB',
+        image: 'https://img.youtube.com/vi/z_tV4_pLFB4/mqdefault.jpg'
+    }
+];
+
+function escapeHtml(text = '') {
+    const AMP = String.fromCharCode(38) + 'amp;';
+    const LT = String.fromCharCode(38) + 'lt;';
+    const GT = String.fromCharCode(38) + 'gt;';
+    const QUOT = String.fromCharCode(38) + 'quot;';
+    const APOS = String.fromCharCode(38) + '#39;';
+
+    return String(text)
+        .replace(/&/g, AMP)
+        .replace(/</g, LT)
+        .replace(/>/g, GT)
+        .replace(/"/g, QUOT)
+        .replace(/'/g, APOS);
+}
+
+function sanitizeUrl(url = '') {
+    const trimmed = String(url || '').trim();
+    if (!trimmed) return '#';
+    if (trimmed.startsWith('https://placehold.co/')) return trimmed;
+    try {
+        const parsed = new URL(trimmed);
+        if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+            return parsed.href;
+        }
+    } catch (_) {
+        // Abaikan URL tidak sah
+    }
+    return '#';
+}
+
+function formatPlatformLabel(platform = '') {
+    const key = String(platform).toLowerCase().trim();
+    const map = {
+        facebook: 'Facebook',
+        instagram: 'Instagram',
+        tiktok: 'TikTok',
+        youtube: 'YouTube',
+        'youtube shorts': 'YouTube Shorts'
+    };
+    return map[key] || (platform ? String(platform) : 'Social');
+}
+
+function extractYouTubeId(url = '') {
+    try {
+        const parsed = new URL(String(url).trim());
+        if (parsed.hostname.includes('youtu.be')) {
+            return parsed.pathname.replace('/', '').split('/')[0] || '';
+        }
+        if (parsed.hostname.includes('youtube.com')) {
+            if (parsed.searchParams.get('v')) return parsed.searchParams.get('v');
+            const parts = parsed.pathname.split('/').filter(Boolean);
+            const idx = parts.findIndex(p => p === 'shorts' || p === 'embed' || p === 'live');
+            if (idx !== -1 && parts[idx + 1]) return parts[idx + 1];
+        }
+    } catch (_) {
+        // Abaikan URL tidak sah
+    }
+    return '';
+}
+
+function getPlatformFallbackThumb(rawPlatform = '') {
+    const map = {
+        facebook: 'https://placehold.co/300x200/1877f2/ffffff?text=FB',
+        instagram: 'https://placehold.co/300x200/e1306c/ffffff?text=IG',
+        tiktok: 'https://placehold.co/300x200/0f172a/ffffff?text=TT',
+        youtube: 'https://placehold.co/300x200/dc2626/ffffff?text=YT'
+    };
+    return map[rawPlatform] || 'https://placehold.co/300x200/334155/ffffff?text=WK';
+}
+
+function isYouTubeShortItem(item) {
+    const title = String(item.snippet?.title || '').toLowerCase();
+    const desc = String(item.snippet?.description || '').toLowerCase();
+    return (
+        title.includes('#shorts') ||
+        desc.includes('#shorts') ||
+        title.includes('/shorts/') ||
+        desc.includes('/shorts/')
+    );
+}
+
+function buildCardHtml(item) {
+    const safeTitle = escapeHtml(item.title);
+    const safeUrl = escapeHtml(sanitizeUrl(item.url));
+    const safePlatform = escapeHtml(item.platform);
+    const safeImage = escapeHtml(sanitizeUrl(item.image));
+    const safeFallback = escapeHtml(sanitizeUrl(item.fallback || 'https://placehold.co/300x200/334155/ffffff?text=Warta+Kedah'));
+    const safeName = escapeHtml(item.keywords);
+
+    return `
+        <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="content-card" data-platform="${safePlatform}" data-title="${safeTitle}" data-name="${safeName}">
+            <div class="img-container">
+                <img src="${safeImage}" alt="${safeTitle}" onerror="this.src='${safeFallback}'">
+                <div class="play-overlay"><i class="fa-solid fa-play"></i></div>
+            </div>
+            <div class="content-card-body"><p>${safeTitle}</p></div>
+        </a>
+    `;
+}
+
+function buildShortCardHtml(item) {
+    const safeTitle = escapeHtml(item.title);
+    const safeUrl = escapeHtml(sanitizeUrl(item.url));
+    const safePlatform = escapeHtml(item.platform || 'YouTube Shorts');
+    const safeImage = escapeHtml(sanitizeUrl(item.image));
+    const safeFallback = escapeHtml(sanitizeUrl(item.fallback || 'https://placehold.co/270x480/0f172a/ffffff?text=Shorts'));
+    const safeName = escapeHtml(`${item.keywords || ''} shorts`);
+    const safeVideoId = escapeHtml(item.videoId || extractYouTubeId(item.url));
+
+    return `
+        <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="content-card shorts-card" data-video-id="${safeVideoId}" data-platform="${safePlatform}" data-title="${safeTitle}" data-name="${safeName}">
+            <div class="img-container">
+                <img src="${safeImage}" alt="${safeTitle}" onerror="this.src='${safeFallback}'">
+                <div class="play-overlay"><i class="fa-solid fa-play"></i></div>
+            </div>
+            <div class="content-card-body"><p>${safeTitle}</p></div>
+        </a>
+    `;
+}
+
+function clearShortsPreviewIframes() {
+    document.querySelectorAll('#shortsScroll iframe.short-preview-iframe').forEach(el => el.remove());
+}
+
+function attachShortsAutoPreview() {
+    const shortsScroll = document.getElementById('shortsScroll');
+    if (!shortsScroll) return;
+
+    if (shortsPreviewObserver) {
+        shortsPreviewObserver.disconnect();
+        shortsPreviewObserver = null;
+    }
+    clearShortsPreviewIframes();
+
+    if (!('IntersectionObserver' in window)) return;
+
+    // Hadkan kepada 2 kad terawal sahaja untuk elak lag di peranti mudah alih
+    const cards = Array.from(shortsScroll.querySelectorAll('.shorts-card')).slice(0, 2);
+    if (!cards.length) return;
+
+    let activeCard = null;
+
+    shortsPreviewObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            const card = entry.target;
+            const imgWrap = card.querySelector('.img-container');
+            const videoId = card.getAttribute('data-video-id');
+            if (!imgWrap || !videoId) return;
+
+            if (entry.isIntersecting && entry.intersectionRatio >= 0.65) {
+                if (activeCard && activeCard !== card) {
+                    const oldIframe = activeCard.querySelector('iframe.short-preview-iframe');
+                    if (oldIframe) oldIframe.remove();
+                }
+                activeCard = card;
+
+                if (!imgWrap.querySelector('iframe.short-preview-iframe')) {
+                    const iframe = document.createElement('iframe');
+                    iframe.className = 'short-preview-iframe';
+                    iframe.src = `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?autoplay=1&mute=1&playsinline=1&controls=0&loop=1&playlist=${encodeURIComponent(videoId)}`;
+                    iframe.title = card.getAttribute('data-title') || 'Short preview';
+                    iframe.allow = 'autoplay; encrypted-media; picture-in-picture';
+                    iframe.loading = 'lazy';
+                    iframe.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;z-index:1;';
+                    imgWrap.appendChild(iframe);
+                }
+            } else {
+                const iframe = imgWrap.querySelector('iframe.short-preview-iframe');
+                if (iframe) iframe.remove();
+            }
+        });
+    }, { root: shortsScroll, threshold: [0.65] });
+
+    cards.forEach(card => shortsPreviewObserver.observe(card));
+}
+
+function initKedahMap() {
+    const mapEl = document.getElementById('kedahExploreMap');
+    if (!mapEl || typeof L === 'undefined') return;
+
+    if (!kedahMap) {
+        kedahMap = L.map('kedahExploreMap').setView([6.1248, 100.3678], 9);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '© OpenStreetMap'
+        }).addTo(kedahMap);
+        kedahMarkersLayer = L.layerGroup().addTo(kedahMap);
+    }
+
+    renderKedahMarkers(searchInput.value);
+    setTimeout(() => kedahMap.invalidateSize(), 150);
+}
+
+function renderKedahMarkers(query = '') {
+    if (!kedahMarkersLayer) return;
+    kedahMarkersLayer.clearLayers();
+
+    const q = String(query || '').toLowerCase().trim();
+    const list = KEDAH_SPOTS.filter(spot =>
+        !q || `${spot.title} ${spot.district}`.toLowerCase().includes(q)
+    );
+
+    list.forEach(spot => {
+        const marker = L.marker([spot.lat, spot.lng]);
+        const popupHtml = `
+            <div class="map-popup-card">
+                <img src="${escapeHtml(spot.image)}" alt="${escapeHtml(spot.title)}">
+                <div>
+                    <strong style="font-size:12px;color:#0f172a;">${escapeHtml(spot.title)}</strong>
+                    <div style="font-size:11px;color:#64748b;">${escapeHtml(spot.district)}</div>
+                    <a href="${escapeHtml(sanitizeUrl(spot.url))}" target="_blank" rel="noopener noreferrer" class="map-popup-btn">
+                        Buka Video
+                    </a>
                 </div>
             </div>
+        `;
+        marker.bindPopup(popupHtml);
+        marker.addTo(kedahMarkersLayer);
+    });
+}
 
-            <!-- PAPARAN EXPLORE (Kosong sehingga kata kunci ditaip) -->
-            <div id="exploreView" style="display: none;">
-                <div class="app-header">
-                    <h2>Explore</h2>
-                </div>
+function rebuildCatalogFromHome() {
+    const homeCards = contentSections
+        ? Array.from(contentSections.querySelectorAll('.content-card'))
+        : [];
 
-                <div class="search-box">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                    <input type="text" id="searchInput" placeholder="Cari program atau video...">
-                </div>
+    const domItems = homeCards.map(card => ({
+        platform: card.getAttribute('data-platform') || 'Video',
+        title: card.querySelector('p')?.textContent?.trim() || 'Video Warta Kedah',
+        url: card.getAttribute('href') || '#',
+        image: card.querySelector('img')?.getAttribute('src') || '',
+        fallback: 'https://placehold.co/300x200/334155/ffffff?text=Warta+Kedah',
+        keywords: card.getAttribute('data-name') || ''
+    }));
 
-                <div class="explore-placeholder" id="explorePlaceholder">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                    <div>Taip kata kunci di atas untuk mencari program atau video Warta Kedah.</div>
-                </div>
+    const seenUrls = new Set(domItems.map(i => i.url));
+    const extraSupabaseItems = supabaseCatalogItems.filter(i => !seenUrls.has(i.url));
 
-                <div class="explore-hint" id="exploreHint"></div>
-                <div class="explore-grid" id="exploreResults"></div>
-                <div class="no-result" id="noResult">Tiada program atau video dijumpai.</div>
-            </div>
+    catalogItems = [...domItems, ...extraSupabaseItems];
+    renderExploreResults();
+}
 
-        </div>
+function renderExploreResults() {
+    const filter = searchInput.value.toLowerCase().trim();
 
-        <!-- Menu Bawah (Home & Explore) -->
-        <div class="bottom-nav">
-            <button type="button" class="nav-item active" id="navHome">
-                <i class="fa-solid fa-house"></i>
-                <span>Home</span>
-            </button>
-            <button type="button" class="nav-item" id="navExplore">
-                <i class="fa-solid fa-compass"></i>
-                <span>Explore</span>
-            </button>
-        </div>
-    </div>
+    if (!filter) {
+        explorePlaceholder.style.display = 'block';
+        exploreHint.style.display = 'none';
+        exploreResults.innerHTML = '';
+        noResult.style.display = 'none';
+        renderKedahMarkers('');
+        return;
+    }
 
-    <!-- Popup Pratonton Video & Pemain Shorts 9:16 -->
-    <div class="video-modal-overlay" id="videoModal">
-        <div class="video-modal-box">
-            <div class="video-modal-header">
-                <span class="video-modal-badge" id="modalPlatformBadge">YouTube</span>
-                <button type="button" class="video-modal-close" id="closeVideoModal" aria-label="Tutup tetingkap">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-            <div id="modalEmbedWrap" class="shorts-embed-wrap" style="display:none;"></div>
-            <div class="preview-banner" id="modalPreviewBanner">
-                <div class="preview-play-circle"><i class="fa-solid fa-play"></i></div>
-            </div>
-            <div class="video-modal-footer">
-                <div class="video-modal-title" id="modalVideoTitle">Tajuk Video</div>
-                <a href="#" target="_blank" rel="noopener noreferrer" class="external-watch-btn" id="modalExternalLink">
-                    <span>Tonton di YouTube</span>
-                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                </a>
-            </div>
-        </div>
-    </div>
+    explorePlaceholder.style.display = 'none';
 
-    <!-- Butang & Tetingkap Chatbot AI -->
-    <button type="button" class="chat-fab" id="chatFab" aria-label="Buka Chatbot AI">
-        <i class="fa-solid fa-robot"></i>
-    </button>
+    const matched = catalogItems.filter(item =>
+        `${item.title} ${item.keywords} ${item.platform}`.toLowerCase().includes(filter)
+    );
 
-    <div class="chat-drawer" id="chatDrawer">
-        <div class="chat-header">
-            <span>Warta Kedah AI</span>
-            <button type="button" id="chatClose" aria-label="Tutup Chatbot" style="background:none;border:none;color:#fff;cursor:pointer;">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-        </div>
-        <div class="chat-messages" id="chatMessages">
-            <div class="chat-msg bot">Hai! Ada video atau program Warta Kedah yang awak nak cari atau tanyakan?</div>
-        </div>
-        <form class="chat-form" id="chatForm">
-            <input type="text" id="chatInput" placeholder="Taip soalan anda..." required>
-            <button type="submit">Hantar</button>
-        </form>
-    </div>
+    if (matched.length > 0) {
+        exploreHint.style.display = 'block';
+        exploreHint.textContent = `Hasil carian (${matched.length})`;
+        exploreResults.innerHTML = matched.map(buildCardHtml).join('');
+        noResult.style.display = 'none';
+    } else {
+        exploreHint.style.display = 'none';
+        exploreResults.innerHTML = '';
+        noResult.style.display = 'block';
+    }
 
-    <!-- Panggil fail JavaScript luaran -->
-    <script src="js/app.js"></script>
-</body>
-</html>
+    renderKedahMarkers(filter);
+}
+
+function switchTab(tab) {
+    if (tab === 'explore') {
+        homeView.style.display = 'none';
+        exploreView.style.display = 'block';
+        navHome.classList.remove('active');
+        navExplore.classList.add('active');
+        clearShortsPreviewIframes();
+        renderExploreResults();
+        initKedahMap();
+        setTimeout(() => searchInput.focus(), 50);
+    } else {
+        exploreView.style.display = 'none';
+        homeView.style.display = 'block';
+        navExplore.classList.remove('active');
+        navHome.classList.add('active');
+        attachShortsAutoPreview();
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function openVideoPopup(card) {
+    const url = card.getAttribute('href');
+    const title = card.querySelector('p')?.textContent?.trim() || 'Video Warta Kedah';
+    const platform = card.getAttribute('data-platform') || 'Video';
+    const thumbSrc = card.querySelector('img')?.getAttribute('src') || '';
+    const isShort = card.classList.contains('shorts-card');
+    const videoId = card.getAttribute('data-video-id') || extractYouTubeId(url);
+
+    clearShortsPreviewIframes();
+
+    modalPlatformBadge.textContent = platform;
+    modalVideoTitle.textContent = title;
+    modalExternalLink.href = sanitizeUrl(url);
+    modalExternalLink.innerHTML = `<span>Tonton di ${escapeHtml(platform)}</span> <i class="fa-solid fa-arrow-up-right-from-square"></i>`;
+
+    if (isShort && videoId && modalEmbedWrap) {
+        const embedSrc = `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?autoplay=1&playsinline=1`;
+        modalEmbedWrap.innerHTML = `
+            <iframe
+                src="${embedSrc}"
+                title="${escapeHtml(title)}"
+                allow="autoplay; encrypted-media; picture-in-picture"
+                allowfullscreen
+            ></iframe>
+        `;
+        modalEmbedWrap.style.display = 'block';
+        if (modalPreviewBanner) modalPreviewBanner.style.display = 'none';
+    } else {
+        if (modalEmbedWrap) {
+            modalEmbedWrap.innerHTML = '';
+            modalEmbedWrap.style.display = 'none';
+        }
+        if (modalPreviewBanner) {
+            modalPreviewBanner.style.display = '';
+            if (thumbSrc && sanitizeUrl(thumbSrc) !== '#') {
+                modalPreviewBanner.style.backgroundImage = `url('${encodeURI(thumbSrc).replace(/'/g, '%27')}')`;
+            } else {
+                modalPreviewBanner.style.backgroundImage = 'none';
+            }
+        }
+    }
+
+    videoModal.classList.add('open');
+}
+
+function closePopup() {
+    videoModal.classList.remove('open');
+    if (modalEmbedWrap) {
+        modalEmbedWrap.innerHTML = '';
+        modalEmbedWrap.style.display = 'none';
+    }
+    if (modalPreviewBanner) {
+        modalPreviewBanner.style.display = '';
+    }
+    if (homeView && homeView.style.display !== 'none') {
+        attachShortsAutoPreview();
+    }
+}
+
+navHome.addEventListener('click', () => switchTab('home'));
+navExplore.addEventListener('click', () => switchTab('explore'));
+searchInput.addEventListener('input', renderExploreResults);
+
+document.querySelector('.app-shell').addEventListener('click', function(e) {
+    const card = e.target.closest('.content-card');
+    if (!card) return;
+    e.preventDefault();
+    openVideoPopup(card);
+});
+
+closeVideoModal.addEventListener('click', closePopup);
+videoModal.addEventListener('click', function(e) {
+    if (e.target === videoModal) closePopup();
+});
+
+chatFab.addEventListener('click', () => {
+    chatDrawer.classList.toggle('open');
+    if (chatDrawer.classList.contains('open')) chatInput.focus();
+});
+
+chatClose.addEventListener('click', () => chatDrawer.classList.remove('open'));
+
+function appendChatMsg(text, sender) {
+    const div = document.createElement('div');
+    div.className = `chat-msg ${sender}`;
+    div.textContent = text;
+    chatMessages.appendChild(div);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+    return div;
+}
+
+chatForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const text = chatInput.value.trim();
+    if (!text) return;
+
+    appendChatMsg(text, 'user');
+    chatInput.value = '';
+    const loadingEl = appendChatMsg('...', 'bot');
+
+    try {
+        const res = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                message: text,
+                catalog: catalogItems
+            })
+        });
+        const data = await res.json();
+        loadingEl.textContent = res.ok
+            ? (data.reply || 'Tiada jawapan.')
+            : (data.error || 'Gagal mendapatkan jawapan AI.');
+    } catch (err) {
+        loadingEl.textContent = 'Chatbot AI aktif selepas di-deploy ke Vercel bersama endpoint /api/chat.';
+    }
+});
+
+// ---------------------------------------------------------
+// Hantaran Supabase tidak disuntik ke Home (kekal untuk Search & AI)
+// ---------------------------------------------------------
+function applySupabaseToSections(targetPlatform = null) {
+    const sbSection = document.getElementById('supabaseSection');
+    const sbScroll = document.getElementById('supabaseScroll');
+    if (sbSection) sbSection.style.display = 'none';
+    if (sbScroll) sbScroll.innerHTML = '';
+    void targetPlatform;
+}
+
+async function loadSupabasePosts() {
+    const sbSection = document.getElementById('supabaseSection');
+    const sbScroll = document.getElementById('supabaseScroll');
+    if (sbSection) sbSection.style.display = 'none';
+    if (sbScroll) sbScroll.innerHTML = '';
+
+    const cleanUrl = (SUPABASE_URL || '').trim().replace(/\/+$/, '');
+    const cleanKey = (SUPABASE_PUBLISHABLE_KEY || '').trim();
+
+    const hasConfig =
+        Boolean(cleanUrl && cleanUrl.startsWith('https://')) &&
+        Boolean(cleanKey);
+
+    if (!hasConfig) {
+        rebuildCatalogFromHome();
+        return;
+    }
+
+    const endpoint =
+        `${cleanUrl}/rest/v1/social_posts` +
+        `?is_published=eq.true` +
+        `&order=published_at.desc` +
+        `&select=id,platform,title,summary,url,thumbnail_url,published_at`;
+
+    const headers = {
+        apikey: cleanKey,
+        Accept: 'application/json',
+        'Accept-Profile': 'public'
+    };
+
+    if (!cleanKey.startsWith('sb_publishable_') && !cleanKey.startsWith('sb_secret_')) {
+        headers.Authorization = `Bearer ${cleanKey}`;
+    }
+
+    try {
+        const res = await fetch(endpoint, { method: 'GET', headers });
+        if (!res.ok) {
+            const errBody = await res.text().catch(() => '');
+            throw new Error(`Supabase HTTP ${res.status}${errBody ? `: ${errBody}` : ''}`);
+        }
+
+        const rows = await res.json();
+        if (!Array.isArray(rows) || rows.length === 0) {
+            rebuildCatalogFromHome();
+            return;
+        }
+
+        supabaseGroupedItems = {
+            facebook: [],
+            youtube: [],
+            tiktok: [],
+            instagram: []
+        };
+
+        supabaseCatalogItems = rows.map(row => {
+            const rawPlatform = String(row.platform || '').toLowerCase().trim();
+            const platformLabel = formatPlatformLabel(rawPlatform);
+            const title = row.title || 'Hantaran Warta Kedah';
+            const summary = row.summary || '';
+            const safeUrl = sanitizeUrl(row.url);
+
+            const ytId = rawPlatform === 'youtube' ? extractYouTubeId(safeUrl) : '';
+            const autoYtThumb = ytId ? `https://img.youtube.com/vi/${ytId}/mqdefault.jpg` : '';
+            const fallbackThumb = getPlatformFallbackThumb(rawPlatform);
+
+            const thumb = (row.thumbnail_url && sanitizeUrl(row.thumbnail_url) !== '#')
+                ? row.thumbnail_url
+                : (autoYtThumb || fallbackThumb);
+
+            const item = {
+                platform: platformLabel,
+                title,
+                url: safeUrl,
+                image: thumb,
+                fallback: fallbackThumb,
+                keywords: `${title.toLowerCase()} ${summary.toLowerCase()} ${rawPlatform} warta kedah`
+            };
+
+            if (supabaseGroupedItems[rawPlatform]) {
+                supabaseGroupedItems[rawPlatform].push(item);
+            }
+
+            return item;
+        });
+
+        rebuildCatalogFromHome();
+    } catch (err) {
+        console.warn('Ralat tarik data Supabase:', err);
+        rebuildCatalogFromHome();
+    }
+}
+
+// ---------------------------------------------------------
+// YouTube Data API v3 (melalui Vercel serverless /api/youtube)
+// ---------------------------------------------------------
+async function fetchAllYouTubePlaylistItems(playlistId) {
+    let allItems = [];
+    let pageToken = '';
+
+    do {
+        const tokenParam = pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : '';
+        const url = `/api/youtube?playlistId=${encodeURIComponent(playlistId)}&maxResults=50${tokenParam}`;
+
+        const response = await fetch(url);
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+        if (Array.isArray(data.items)) {
+            allItems = allItems.concat(data.items);
+        }
+
+        pageToken = data.nextPageToken || '';
+    } while (pageToken);
+
+    return allItems;
+}
+
+async function loadYouTubeAuto() {
+    const ytScroll = document.getElementById('youtubeScroll');
+    const shortsScroll = document.getElementById('shortsScroll');
+    const shortsSection = document.getElementById('shortsSection');
+    if (!ytScroll) return;
+
+    try {
+        const items = await fetchAllYouTubePlaylistItems(YT_UPLOADS_PLAYLIST_ID);
+        if (!items.length) {
+            rebuildCatalogFromHome();
+            return;
+        }
+
+        const normalCards = [];
+        const shortCards = [];
+
+        items.forEach(item => {
+            const videoId = item.snippet?.resourceId?.videoId || '';
+            const title = item.snippet?.title || '';
+            if (!videoId || title === 'Private video' || title === 'Deleted video') return;
+
+            const safeTitle = title || 'Video YouTube Warta Kedah';
+            const thumbUrl = `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`;
+            const isShort = isYouTubeShortItem(item);
+
+            const payload = {
+                videoId,
+                platform: isShort ? 'YouTube Shorts' : 'YouTube',
+                title: safeTitle,
+                url: isShort
+                    ? `https://www.youtube.com/shorts/${videoId}`
+                    : `https://www.youtube.com/watch?v=${videoId}`,
+                image: thumbUrl,
+                fallback: isShort
+                    ? 'https://placehold.co/270x480/0f172a/ffffff?text=Shorts'
+                    : 'https://placehold.co/300x200/ff0000/ffffff?text=YouTube',
+                keywords: `${safeTitle.toLowerCase()} youtube ${isShort ? 'shorts ' : ''}video warta kedah`
+            };
+
+            if (isShort) {
+                shortCards.push(buildShortCardHtml(payload));
+            } else {
+                normalCards.push(buildCardHtml(payload));
+            }
+        });
+
+        if (normalCards.length) {
+            ytScroll.innerHTML = normalCards.join('');
+        }
+
+        if (shortsScroll) {
+            let finalShortCards = shortCards;
+
+            // Sandaran sementara jika video Shorts di YouTube tidak bertanda #shorts
+            if (!finalShortCards.length && items.length) {
+                finalShortCards = items
+                    .filter(item => {
+                        const videoId = item.snippet?.resourceId?.videoId || '';
+                        const title = item.snippet?.title || '';
+                        return videoId && title !== 'Private video' && title !== 'Deleted video';
+                    })
+                    .slice(0, 4)
+                    .map(item => {
+                        const videoId = item.snippet.resourceId.videoId;
+                        const safeTitle = item.snippet.title || 'Short Warta Kedah';
+                        return buildShortCardHtml({
+                            videoId,
+                            platform: 'YouTube Shorts',
+                            title: safeTitle,
+                            url: `https://www.youtube.com/shorts/${videoId}`,
+                            image: `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`,
+                            fallback: 'https://placehold.co/270x480/0f172a/ffffff?text=Shorts',
+                            keywords: `${safeTitle.toLowerCase()} shorts youtube video warta kedah`
+                        });
+                    });
+            }
+
+            shortsScroll.innerHTML = finalShortCards.join('');
+            if (shortsSection) {
+                shortsSection.style.display = finalShortCards.length ? '' : 'none';
+            }
+            attachShortsAutoPreview();
+        }
+
+        rebuildCatalogFromHome();
+    } catch (err) {
+        console.error('Ralat YouTube Data API:', err);
+        rebuildCatalogFromHome();
+    }
+}
+
+rebuildCatalogFromHome();
+loadSupabasePosts();
+loadYouTubeAuto();
