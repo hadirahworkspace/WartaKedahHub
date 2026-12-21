@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Warta Kedah Social Hub</title>
-    <!-- Google Fonts, FontAwesome & Leaflet CSS -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
@@ -36,7 +35,6 @@
             min-height: 100vh;
         }
 
-        /* Kandungan Utama */
         .app-container {
             flex: 1;
             padding: 20px 18px 84px;
@@ -57,7 +55,6 @@
             border-radius: 999px;
         }
 
-        /* Tajuk Atas */
         .app-header {
             text-align: center;
             margin-bottom: 18px;
@@ -69,7 +66,6 @@
             color: #0f172a;
         }
 
-        /* Bar Carian */
         .search-box {
             position: relative;
             margin-bottom: 16px;
@@ -101,7 +97,6 @@
             font-size: 13px;
         }
 
-        /* Seksyen Platform Media Sosial */
         .platform-section {
             margin-bottom: 22px;
         }
@@ -142,7 +137,6 @@
             color: #94a3b8;
         }
 
-        /* Susunan Kad Mendatar (Horizontal Scroll) */
         .cards-scroll {
             display: flex;
             gap: 10px;
@@ -166,7 +160,6 @@
             border-radius: 999px;
         }
 
-        /* Saiz Kad Seragam Pada Baris Mendatar */
         .cards-scroll .content-card {
             flex: 0 0 140px;
             width: 140px;
@@ -174,7 +167,6 @@
             max-width: 140px;
         }
 
-        /* Kad YouTube Shorts (Nisbah 9:16) */
         .shorts-scroll {
             gap: 12px;
         }
@@ -239,6 +231,7 @@
             justify-content: center;
             font-size: 11px;
             box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            z-index: 2;
         }
 
         .content-card-body {
@@ -260,7 +253,6 @@
             overflow: hidden;
         }
 
-        /* Paparan Hasil Carian di Explore */
         .explore-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -307,7 +299,6 @@
             margin-top: 8px;
         }
 
-        /* Peta Lokasi di Explore */
         .explore-map-section {
             margin-top: 22px;
         }
@@ -339,15 +330,33 @@
             display: flex;
             gap: 10px;
             align-items: center;
-            min-width: 200px;
+            min-width: 210px;
         }
 
         .map-popup-card img {
-            width: 60px;
-            height: 46px;
+            width: 64px;
+            height: 48px;
             object-fit: cover;
             border-radius: 8px;
             flex-shrink: 0;
+        }
+
+        .map-popup-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .map-popup-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1.25;
+        }
+
+        .map-popup-district {
+            font-size: 11px;
+            color: #64748b;
         }
 
         .map-popup-btn {
@@ -357,14 +366,19 @@
             margin-top: 6px;
             padding: 5px 10px;
             border-radius: 8px;
+            border: none;
             background: #2563eb;
-            color: #fff !important;
-            text-decoration: none;
+            color: #ffffff;
             font-size: 11px;
             font-weight: 600;
+            cursor: pointer;
+            width: fit-content;
         }
 
-        /* Menu Bawah (Home & Explore) */
+        .map-popup-btn:hover {
+            background: #1d4ed8;
+        }
+
         .bottom-nav {
             position: fixed;
             bottom: 0;
@@ -403,7 +417,6 @@
             font-weight: 600;
         }
 
-        /* Popup Pratonton Video & Pemain Shorts 9:16 */
         .video-modal-overlay {
             position: fixed;
             inset: 0;
@@ -554,7 +567,6 @@
             background: #1d4ed8;
         }
 
-        /* Butang & Tetingkap Chatbot AI */
         .chat-fab {
             position: fixed;
             right: 18px;
@@ -672,7 +684,6 @@
     <div class="app-shell">
         <div class="app-container" id="appScrollArea">
 
-            <!-- PAPARAN HOME -->
             <div id="homeView">
                 <div class="app-header">
                     <h2>Warta Kedah</h2>
@@ -680,7 +691,6 @@
 
                 <div id="contentSections">
 
-                    <!-- 0. Seksyen Terkini (Supabase - disembunyikan dari Home, kekal untuk Search/AI) -->
                     <div class="platform-section" id="supabaseSection" style="display:none;">
                         <div class="platform-header">
                             <span class="platform-title-link">
@@ -691,7 +701,6 @@
                         <div class="cards-scroll" id="supabaseScroll"></div>
                     </div>
 
-                    <!-- 1. Seksyen YouTube Shorts (Paling Atas - Auto dari YouTube) -->
                     <div class="platform-section" id="shortsSection" style="display:none;">
                         <div class="platform-header">
                             <span class="platform-title-link">
@@ -702,7 +711,6 @@
                         <div class="cards-scroll shorts-scroll" id="shortsScroll"></div>
                     </div>
 
-                    <!-- 2. Seksyen YouTube -->
                     <div class="platform-section">
                         <div class="platform-header">
                             <a href="https://www.youtube.com/@WartaKedah" target="_blank" rel="noopener noreferrer" class="platform-title-link">
@@ -736,7 +744,6 @@
                         </div>
                     </div>
 
-                    <!-- 3. Seksyen Facebook -->
                     <div class="platform-section">
                         <div class="platform-header">
                             <a href="https://www.facebook.com/umkkedah?" target="_blank" rel="noopener noreferrer" class="platform-title-link">
@@ -770,7 +777,6 @@
                         </div>
                     </div>
 
-                    <!-- 4. Seksyen TikTok -->
                     <div class="platform-section">
                         <div class="platform-header">
                             <a href="https://www.tiktok.com/@warta_kedah?_r=1&_t=ZS-9AXMKyyEPWW" target="_blank" rel="noopener noreferrer" class="platform-title-link">
@@ -804,7 +810,6 @@
                         </div>
                     </div>
 
-                    <!-- 5. Seksyen Instagram -->
                     <div class="platform-section">
                         <div class="platform-header">
                             <a href="https://instagram.com/warta_kedah?psln=MTBnbzl1dDhxamkwcQ%3D%3D" target="_blank" rel="noopener noreferrer" class="platform-title-link">
@@ -841,7 +846,6 @@
                 </div>
             </div>
 
-            <!-- PAPARAN EXPLORE (Carian + Peta Lokasi Kedah) -->
             <div id="exploreView" style="display: none;">
                 <div class="app-header">
                     <h2>Explore</h2>
@@ -849,7 +853,7 @@
 
                 <div class="search-box">
                     <i class="fa-solid fa-magnifying-glass"></i>
-                    <input type="text" id="searchInput" placeholder="Cari program atau video...">
+                    <input type="text" id="searchInput" placeholder="Cari program, video atau daerah Kedah...">
                 </div>
 
                 <div class="explore-placeholder" id="explorePlaceholder">
@@ -861,7 +865,6 @@
                 <div class="explore-grid" id="exploreResults"></div>
                 <div class="no-result" id="noResult">Tiada program atau video dijumpai.</div>
 
-                <!-- Peta Lokasi Warta Kedah -->
                 <section class="explore-map-section">
                     <h3 class="explore-map-title">
                         <i class="fa-solid fa-location-dot"></i>
@@ -873,7 +876,6 @@
 
         </div>
 
-        <!-- Menu Bawah (Home & Explore) -->
         <div class="bottom-nav">
             <button type="button" class="nav-item active" id="navHome">
                 <i class="fa-solid fa-house"></i>
@@ -886,7 +888,6 @@
         </div>
     </div>
 
-    <!-- Popup Pratonton Video & Pemain Shorts 9:16 -->
     <div class="video-modal-overlay" id="videoModal">
         <div class="video-modal-box">
             <div class="video-modal-header">
@@ -909,7 +910,6 @@
         </div>
     </div>
 
-    <!-- Butang & Tetingkap Chatbot AI -->
     <button type="button" class="chat-fab" id="chatFab" aria-label="Buka Chatbot AI">
         <i class="fa-solid fa-robot"></i>
     </button>
@@ -930,7 +930,6 @@
         </form>
     </div>
 
-    <!-- Leaflet JS & fail JavaScript aplikasi -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
     <script src="js/app.js"></script>
 </body>
