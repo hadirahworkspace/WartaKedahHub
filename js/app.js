@@ -25,10 +25,8 @@ const chatForm = document.getElementById('chatForm');
 const chatInput = document.getElementById('chatInput');
 const chatMessages = document.getElementById('chatMessages');
 
-// YouTube uploads playlist (kunci API disimpan di Vercel Env Var: YOUTUBE_API_KEY)
 const YT_UPLOADS_PLAYLIST_ID = 'UUc-TD_BkAwnxjZNkenOFI_A';
 
-// Supabase (RLS baca sahaja pada public.social_posts)
 const SUPABASE_URL = 'https://wzokrgrasuiiqherdooo.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_77CEX_bYsoGKIhr3pu-aIg_NR09PKll';
 
@@ -44,31 +42,36 @@ let shortsPreviewObserver = null;
 let kedahMap = null;
 let kedahMarkersLayer = null;
 
-// Senarai lokasi untuk peta di Explore (tambah koordinat baharu di sini)
 const KEDAH_SPOTS = [
     {
         title: 'MD2 Botanic Cafe, Changlun',
         district: 'Kubang Pasu',
+        platform: 'YouTube',
         lat: 6.4335,
         lng: 100.4315,
         url: 'https://youtu.be/-v3-ao1a7-U?si=6CCyEoeCAumShiCK',
-        image: 'https://img.youtube.com/vi/-v3-ao1a7-U/mqdefault.jpg'
+        image: 'https://img.youtube.com/vi/-v3-ao1a7-U/mqdefault.jpg',
+        isShort: false
     },
     {
         title: 'Bukit Telipong',
         district: 'Kubang Pasu',
+        platform: 'YouTube',
         lat: 6.3890,
         lng: 100.5120,
         url: 'https://youtu.be/TDKvUk8w9aQ?si=M-XYd33l2BqWm5-i',
-        image: 'https://img.youtube.com/vi/TDKvUk8w9aQ/mqdefault.jpg'
+        image: 'https://img.youtube.com/vi/TDKvUk8w9aQ/mqdefault.jpg',
+        isShort: false
     },
     {
         title: 'Gua Sireh, Baling',
         district: 'Baling',
+        platform: 'YouTube',
         lat: 5.6780,
         lng: 100.9160,
         url: 'https://youtu.be/z_tV4_pLFB4?si=UKrVdALcB7EoRbSB',
-        image: 'https://img.youtube.com/vi/z_tV4_pLFB4/mqdefault.jpg'
+        image: 'https://img.youtube.com/vi/z_tV4_pLFB4/mqdefault.jpg',
+        isShort: false
     }
 ];
 
@@ -208,7 +211,6 @@ function attachShortsAutoPreview() {
 
     if (!('IntersectionObserver' in window)) return;
 
-    // Hadkan kepada 2 kad terawal sahaja untuk elak lag di peranti mudah alih
     const cards = Array.from(shortsScroll.querySelectorAll('.shorts-card')).slice(0, 2);
     if (!cards.length) return;
 
@@ -248,9 +250,32 @@ function attachShortsAutoPreview() {
     cards.forEach(card => shortsPreviewObserver.observe(card));
 }
 
+function openSpotInModal(spot) {
+    const fakeCard = document.createElement('a');
+    fakeCard.href = sanitizeUrl(spot.url);
+    fakeCard.setAttribute('data-platform', spot.platform || 'YouTube');
+    fakeCard.setAttribute('data-video-id', extractYouTubeId(spot.url));
+    if (spot.isShort) fakeCard.classList.add('shorts-card');
+
+    const img = document.createElement('img');
+    img.src = sanitizeUrl(spot.image);
+    fakeCard.appendChild(img);
+
+    const p = document.createElement('p');
+    p.textContent = spot.title;
+    fakeCard.appendChild(p);
+
+    openVideoPopup(fakeCard);
+}
+
 function initKedahMap() {
     const mapEl = document.getElementById('kedahExploreMap');
-    if (!mapEl || typeof L === 'undefined') return;
+    if (!mapEl) return;
+
+    if (typeof L === 'undefined') {
+        mapEl.innerHTML = '<div style="padding:16px;font-size:12px;color:#64748b;">Peta sedang dimuatkan atau gagal dicapai.</div>';
+        return;
+    }
 
     if (!kedahMap) {
         kedahMap = L.map('kedahExploreMap').setView([6.1248, 100.3678], 9);
@@ -266,7 +291,7 @@ function initKedahMap() {
 }
 
 function renderKedahMarkers(query = '') {
-    if (!kedahMarkersLayer) return;
+    if (!kedahMap || !kedahMarkersLayer) return;
     kedahMarkersLayer.clearLayers();
 
     const q = String(query || '').toLowerCase().trim();
@@ -274,23 +299,49 @@ function renderKedahMarkers(query = '') {
         !q || `${spot.title} ${spot.district}`.toLowerCase().includes(q)
     );
 
-    list.forEach(spot => {
+    const bounds = [];
+
+    list.forEach((spot, idx) => {
         const marker = L.marker([spot.lat, spot.lng]);
+        const btnId = `map-open-btn-${idx}`;
+
         const popupHtml = `
             <div class="map-popup-card">
-                <img src="${escapeHtml(spot.image)}" alt="${escapeHtml(spot.title)}">
-                <div>
-                    <strong style="font-size:12px;color:#0f172a;">${escapeHtml(spot.title)}</strong>
-                    <div style="font-size:11px;color:#64748b;">${escapeHtml(spot.district)}</div>
-                    <a href="${escapeHtml(sanitizeUrl(spot.url))}" target="_blank" rel="noopener noreferrer" class="map-popup-btn">
-                        Buka Video
-                    </a>
+                <img src="${escapeHtml(sanitizeUrl(spot.image))}" alt="${escapeHtml(spot.title)}" onerror="this.src='https://placehold.co/120x90/1e293b/ffffff?text=WK'">
+                <div class="map-popup-meta">
+                    <div class="map-popup-title">${escapeHtml(spot.title)}</div>
+                    <div class="map-popup-district">${escapeHtml(spot.district)}</div>
+                    <button type="button" class="map-popup-btn" id="${btnId}">
+                        <i class="fa-solid fa-play"></i> Buka Video
+                    </button>
                 </div>
             </div>
         `;
-        marker.bindPopup(popupHtml);
+
+        marker.bindPopup(popupHtml, { maxWidth: 280 });
+        marker.on('popupopen', () => {
+            const btn = document.getElementById(btnId);
+            if (btn) {
+                btn.onclick = (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    kedahMap.closePopup();
+                    openSpotInModal(spot);
+                };
+            }
+        });
+
         marker.addTo(kedahMarkersLayer);
+        bounds.push([spot.lat, spot.lng]);
     });
+
+    if (bounds.length === 1) {
+        kedahMap.setView(bounds[0], 12, { animate: true });
+    } else if (bounds.length > 1 && q) {
+        kedahMap.fitBounds(bounds, { padding: [30, 30], maxZoom: 12 });
+    } else if (!q) {
+        kedahMap.setView([6.1248, 100.3678], 9);
+    }
 }
 
 function rebuildCatalogFromHome() {
@@ -484,9 +535,6 @@ chatForm.addEventListener('submit', async (e) => {
     }
 });
 
-// ---------------------------------------------------------
-// Hantaran Supabase tidak disuntik ke Home (kekal untuk Search & AI)
-// ---------------------------------------------------------
 function applySupabaseToSections(targetPlatform = null) {
     const sbSection = document.getElementById('supabaseSection');
     const sbScroll = document.getElementById('supabaseScroll');
@@ -587,9 +635,6 @@ async function loadSupabasePosts() {
     }
 }
 
-// ---------------------------------------------------------
-// YouTube Data API v3 (melalui Vercel serverless /api/youtube)
-// ---------------------------------------------------------
 async function fetchAllYouTubePlaylistItems(playlistId) {
     let allItems = [];
     let pageToken = '';
@@ -667,7 +712,6 @@ async function loadYouTubeAuto() {
         if (shortsScroll) {
             let finalShortCards = shortCards;
 
-            // Sandaran sementara jika video Shorts di YouTube tidak bertanda #shorts
             if (!finalShortCards.length && items.length) {
                 finalShortCards = items
                     .filter(item => {
