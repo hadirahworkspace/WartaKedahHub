@@ -87,7 +87,7 @@ const KEDAH_SPOTS = [
         url: 'https://www.facebook.com/share/v/1eYN94XvoK/',
         image: 'assets/Facebook4.jpg',
         isShort: false,
-        hasVideo: true
+        hasVideo: false
     },
     {
         title: 'Padang Terap (Kuala Nerang)',
@@ -98,7 +98,7 @@ const KEDAH_SPOTS = [
         url: 'https://fb.watch/Kg47ealo5B/?fs=e',
         image: 'assets/Facebook2.jpg',
         isShort: false,
-        hasVideo: true
+        hasVideo: false
     },
     {
         title: 'Pokok Sena',
@@ -120,18 +120,29 @@ const KEDAH_SPOTS = [
         url: 'https://fb.watch/Kg49X19y4K/?fs=e',
         image: 'assets/Facebook3.jpg',
         isShort: false,
-        hasVideo: true
+        hasVideo: false
     },
     {
         title: 'Sik',
-        district: 'Sik jeniang gurun',
+        district: 'Sik jeniang',
         platform: 'TikTok',
         lat: 5.8167,
         lng: 100.7333,
         url: 'https://www.tt.site/t/ZSgdvurpg/',
         image: 'assets/TikTok2.jpg',
         isShort: false,
-        hasVideo: true
+        hasVideo: false
+    },
+    {
+        title: 'Gurun (Kuala Muda)',
+        district: 'Gurun kuala muda jeniang',
+        platform: 'TikTok',
+        lat: 5.8178,
+        lng: 100.4744,
+        url: 'https://www.tt.site/t/ZSgdvurpg/',
+        image: 'assets/TikTok2.jpg',
+        isShort: false,
+        hasVideo: false
     },
     {
         title: 'Kulim',
@@ -142,7 +153,7 @@ const KEDAH_SPOTS = [
         url: 'https://www.instagram.com/reel/DfEFiRVPNA9/?cnvx=MXUxdnh3a3M2czJrbA==',
         image: 'assets/Instagram5.jpg',
         isShort: false,
-        hasVideo: true
+        hasVideo: false
     },
     {
         title: 'Bandar Baharu (Serdang)',
@@ -186,7 +197,7 @@ const KEDAH_SPOTS = [
         url: 'https://www.tt.site/t/ZSgdvWYEX/',
         image: 'assets/TikTok1.jpg',
         isShort: false,
-        hasVideo: true
+        hasVideo: false
     }
 ];
 
@@ -507,7 +518,10 @@ function renderKedahMarkers(query = '') {
         const btnId = `map-open-btn-${idx}`;
         const gmapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${spot.lat},${spot.lng}`)}`;
 
-        const hasVideo = Boolean(spot.hasVideo && spot.url && spot.url !== '#');
+        const urlLower = String(spot.url || '').toLowerCase();
+        const isYouTubeVideo = urlLower.includes('youtu.be/') || urlLower.includes('youtube.com/watch');
+        const hasVideo = Boolean(spot.hasVideo === true && isYouTubeVideo);
+
         const thumbHtml = hasVideo
             ? `<img src="${escapeHtml(sanitizeUrl(spot.image))}" alt="${escapeHtml(spot.title)}" onerror="this.style.display='none'">`
             : '';
