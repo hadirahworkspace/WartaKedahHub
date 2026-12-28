@@ -24,8 +24,8 @@
             flex-direction: column;
         }
 
-        /* Splash screen guna assets/WartaKedahYouTube.jpg + loading 100% + klik logo ke Home */
-        .wk-splash {
+        /* Entry gate ikon Warta Kedah -> tekan terus ke Home */
+        .wk-entry {
             position: fixed;
             inset: 0;
             z-index: 1200;
@@ -36,60 +36,55 @@
             background:
                 radial-gradient(circle at 82% 18%, rgba(254, 240, 138, 0.16), transparent 45%),
                 linear-gradient(155deg, #450a0a 0%, #7f1d1d 55%, #b91c1c 100%);
-            transition: opacity 0.35s ease, visibility 0.35s ease;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
         }
 
-        .wk-splash.is-hidden {
+        .wk-entry.is-hidden {
             opacity: 0;
             visibility: hidden;
             pointer-events: none;
         }
 
-        .wk-splash-inner {
+        .wk-entry-inner {
             width: 100%;
-            max-width: 320px;
+            max-width: 300px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .wk-entry-btn {
+            background: transparent;
+            border: none;
+            cursor: pointer;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 14px;
+            gap: 12px;
+            color: #ffffff;
+            transition: transform 0.2s ease;
         }
 
-        .wk-splash-logo-btn {
-            background: transparent;
-            border: none;
-            padding: 0;
-            cursor: default;
-            border-radius: 26px;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .wk-splash-logo-wrap {
-            display: block;
-            width: 196px;
-            height: 196px;
-            border-radius: 26px;
-            padding: 8px;
-            background: rgba(255, 255, 255, 0.14);
-            border: 1.5px solid rgba(254, 240, 138, 0.65);
-            box-shadow: 0 22px 48px rgba(0, 0, 0, 0.38);
-            overflow: hidden;
-            animation: wkSplashPop 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
-        }
-
-        .wk-splash-logo-btn.is-ready {
-            cursor: pointer;
-        }
-
-        .wk-splash-logo-btn.is-ready .wk-splash-logo-wrap {
-            border-color: #fef08a;
-            box-shadow: 0 0 0 4px rgba(254, 240, 138, 0.25), 0 22px 48px rgba(0, 0, 0, 0.42);
-        }
-
-        .wk-splash-logo-btn.is-ready:hover {
+        .wk-entry-btn:hover {
             transform: scale(1.04);
         }
 
-        .wk-splash-logo {
+        .wk-entry-btn:active {
+            transform: scale(0.97);
+        }
+
+        .wk-entry-frame {
+            width: 184px;
+            height: 184px;
+            border-radius: 26px;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1.5px solid #fef08a;
+            box-shadow: 0 20px 44px rgba(0, 0, 0, 0.38);
+            overflow: hidden;
+            display: block;
+        }
+
+        .wk-entry-logo {
             width: 100%;
             height: 100%;
             object-fit: cover;
@@ -97,7 +92,7 @@
             display: block;
         }
 
-        .wk-splash-fallback {
+        .wk-entry-fallback {
             width: 100%;
             height: 100%;
             border-radius: 18px;
@@ -108,45 +103,16 @@
             background: #7f1d1d;
         }
 
-        .wk-splash-bar {
-            width: 190px;
-            height: 6px;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.22);
-            overflow: hidden;
-        }
-
-        .wk-splash-bar span {
-            display: block;
-            width: 0%;
-            height: 100%;
-            border-radius: 999px;
-            background: #fef08a;
-            transition: width 0.14s linear;
-        }
-
-        .wk-splash-status {
-            font-size: 12px;
-            font-weight: 600;
-            color: #fef08a;
+        .wk-entry-title {
+            font-size: 18px;
+            font-weight: 700;
             letter-spacing: 0.2px;
-            text-align: center;
         }
 
-        .wk-splash-skip {
-            background: rgba(15, 23, 42, 0.3);
-            border: 1px solid rgba(254, 202, 202, 0.4);
-            color: #ffffff;
+        .wk-entry-sub {
             font-size: 12px;
-            font-weight: 600;
-            padding: 6px 16px;
-            border-radius: 999px;
-            cursor: pointer;
-        }
-
-        @keyframes wkSplashPop {
-            from { opacity: 0; transform: scale(0.9); }
-            to { opacity: 1; transform: scale(1); }
+            color: #fef08a;
+            font-weight: 500;
         }
 
         .app-shell {
@@ -672,7 +638,7 @@
             background: #1e293b;
         }
 
-        /* Footer ikon sahaja (tanpa bot) */
+        /* Footer ikon sahaja */
         .bottom-nav {
             position: fixed;
             bottom: 0;
@@ -986,32 +952,21 @@
 </head>
 <body>
 
-    <div class="wk-splash" id="wkSplash" aria-hidden="false">
-        <div class="wk-splash-inner">
-            <button
-                type="button"
-                class="wk-splash-logo-btn"
-                id="wkSplashLogoBtn"
-                aria-label="Masuk ke Home Warta Kedah"
-                disabled
-            >
-                <span class="wk-splash-logo-wrap">
+    <div class="wk-entry" id="wkEntry" aria-hidden="false">
+        <div class="wk-entry-inner">
+            <button type="button" class="wk-entry-btn" id="wkEnterBtn" aria-label="Masuk ke Home Warta Kedah">
+                <span class="wk-entry-frame">
                     <img
                         src="assets/WartaKedahYouTube.jpg"
                         alt="Warta Kedah"
-                        class="wk-splash-logo"
-                        onerror="this.style.display='none'; document.getElementById('wkSplashFallback').style.display='grid';"
+                        class="wk-entry-logo"
+                        onerror="this.style.display='none'; document.getElementById('wkEntryFallback').style.display='grid';"
                     >
-                    <span class="wk-splash-fallback" id="wkSplashFallback" style="display:none;">WK</span>
+                    <span class="wk-entry-fallback" id="wkEntryFallback" style="display:none;">WK</span>
                 </span>
+                <span class="wk-entry-title">Warta Kedah</span>
+                <span class="wk-entry-sub">Tekan ikon untuk ke Home</span>
             </button>
-
-            <div class="wk-splash-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-                <span id="wkSplashBarFill"></span>
-            </div>
-            <div class="wk-splash-status" id="wkSplashStatus">Memuatkan... 0%</div>
-
-            <button type="button" class="wk-splash-skip" id="wkSplashSkip">Langkau</button>
         </div>
     </div>
 
@@ -1846,69 +1801,20 @@
             }
         }
 
-        (function initSplashScreen() {
-            const splash = document.getElementById('wkSplash');
-            const logoBtn = document.getElementById('wkSplashLogoBtn');
-            const barEl = splash ? splash.querySelector('.wk-splash-bar') : null;
-            const barFill = document.getElementById('wkSplashBarFill');
-            const statusEl = document.getElementById('wkSplashStatus');
-            const skipBtn = document.getElementById('wkSplashSkip');
-            if (!splash) return;
+        (function initEntryGate() {
+            const entry = document.getElementById('wkEntry');
+            const enterBtn = document.getElementById('wkEnterBtn');
+            if (!entry) return;
 
-            let rafId = null;
-            let progress = 0;
-            let isReady = false;
-
-            const goToHome = () => {
-                if (rafId) cancelAnimationFrame(rafId);
-                splash.classList.add('is-hidden');
-                splash.setAttribute('aria-hidden', 'true');
+            const goHome = () => {
+                entry.classList.add('is-hidden');
+                entry.setAttribute('aria-hidden', 'true');
                 switchTab('home');
             };
 
-            const markReady = () => {
-                if (isReady) return;
-                isReady = true;
-                progress = 100;
-                if (barFill) barFill.style.width = '100%';
-                if (barEl) barEl.setAttribute('aria-valuenow', '100');
-                if (statusEl) statusEl.textContent = 'Selesai 100% — Klik logo ke Home';
-                if (logoBtn) {
-                    logoBtn.disabled = false;
-                    logoBtn.classList.add('is-ready');
-                }
-                if (skipBtn) skipBtn.style.display = 'none';
-            };
-
-            const durationMs = 1300;
-            const startTime = performance.now();
-
-            const tick = (now) => {
-                progress = Math.min(100, ((now - startTime) / durationMs) * 100);
-                const rounded = Math.round(progress);
-                if (barFill) barFill.style.width = `${progress}%`;
-                if (barEl) barEl.setAttribute('aria-valuenow', String(rounded));
-                if (statusEl) statusEl.textContent = `Memuatkan... ${rounded}%`;
-
-                if (progress < 100) {
-                    rafId = requestAnimationFrame(tick);
-                } else {
-                    markReady();
-                }
-            };
-
-            if (logoBtn) {
-                logoBtn.addEventListener('click', () => {
-                    if (!isReady) return;
-                    goToHome();
-                });
+            if (enterBtn) {
+                enterBtn.addEventListener('click', goHome);
             }
-
-            if (skipBtn) {
-                skipBtn.addEventListener('click', goToHome);
-            }
-
-            rafId = requestAnimationFrame(tick);
         })();
 
         rebuildCatalogFromHome();
