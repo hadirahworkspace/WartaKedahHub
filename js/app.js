@@ -4,7 +4,6 @@ const navHome = document.getElementById('navHome');
 const navExplore = document.getElementById('navExplore');
 
 const searchInput = document.getElementById('searchInput');
-const explorePlaceholder = document.getElementById('explorePlaceholder');
 const exploreResults = document.getElementById('exploreResults');
 const exploreHint = document.getElementById('exploreHint');
 const noResult = document.getElementById('noResult');
@@ -54,7 +53,8 @@ const KEDAH_SPOTS = [
         lng: 100.4315,
         url: 'https://youtu.be/-v3-ao1a7-U?si=6CCyEoeCAumShiCK',
         image: 'https://img.youtube.com/vi/-v3-ao1a7-U/mqdefault.jpg',
-        isShort: false
+        isShort: false,
+        hasVideo: true
     },
     {
         title: 'Bukit Telipong',
@@ -64,7 +64,8 @@ const KEDAH_SPOTS = [
         lng: 100.5120,
         url: 'https://youtu.be/TDKvUk8w9aQ?si=M-XYd33l2BqWm5-i',
         image: 'https://img.youtube.com/vi/TDKvUk8w9aQ/mqdefault.jpg',
-        isShort: false
+        isShort: false,
+        hasVideo: true
     },
     {
         title: 'Gua Sireh, Baling',
@@ -74,7 +75,8 @@ const KEDAH_SPOTS = [
         lng: 100.9160,
         url: 'https://youtu.be/z_tV4_pLFB4?si=UKrVdALcB7EoRbSB',
         image: 'https://img.youtube.com/vi/z_tV4_pLFB4/mqdefault.jpg',
-        isShort: false
+        isShort: false,
+        hasVideo: true
     },
     {
         title: 'Kota Setar (Alor Setar)',
@@ -82,9 +84,10 @@ const KEDAH_SPOTS = [
         platform: 'Facebook',
         lat: 6.1248,
         lng: 100.3678,
-        url: 'https://www.facebook.com/umkkedah?',
+        url: 'https://www.facebook.com/share/v/1eYN94XvoK/',
         image: 'assets/Facebook4.jpg',
-        isShort: false
+        isShort: false,
+        hasVideo: true
     },
     {
         title: 'Padang Terap (Kuala Nerang)',
@@ -94,7 +97,8 @@ const KEDAH_SPOTS = [
         lng: 100.6167,
         url: 'https://fb.watch/Kg47ealo5B/?fs=e',
         image: 'assets/Facebook2.jpg',
-        isShort: false
+        isShort: false,
+        hasVideo: true
     },
     {
         title: 'Pokok Sena',
@@ -104,7 +108,8 @@ const KEDAH_SPOTS = [
         lng: 100.5175,
         url: 'https://www.facebook.com/umkkedah?',
         image: 'assets/WartaKedahFacebook.jpg',
-        isShort: false
+        isShort: false,
+        hasVideo: false
     },
     {
         title: 'Pendang',
@@ -114,7 +119,8 @@ const KEDAH_SPOTS = [
         lng: 100.4750,
         url: 'https://fb.watch/Kg49X19y4K/?fs=e',
         image: 'assets/Facebook3.jpg',
-        isShort: false
+        isShort: false,
+        hasVideo: true
     },
     {
         title: 'Sik',
@@ -122,9 +128,10 @@ const KEDAH_SPOTS = [
         platform: 'TikTok',
         lat: 5.8167,
         lng: 100.7333,
-        url: 'https://www.tiktok.com/@warta_kedah?_r=1&_t=ZS-9AXMKyyEPWW',
+        url: 'https://www.tt.site/t/ZSgdvurpg/',
         image: 'assets/TikTok2.jpg',
-        isShort: false
+        isShort: false,
+        hasVideo: true
     },
     {
         title: 'Kulim',
@@ -134,7 +141,8 @@ const KEDAH_SPOTS = [
         lng: 100.5617,
         url: 'https://www.instagram.com/reel/DfEFiRVPNA9/?cnvx=MXUxdnh3a3M2czJrbA==',
         image: 'assets/Instagram5.jpg',
-        isShort: false
+        isShort: false,
+        hasVideo: true
     },
     {
         title: 'Bandar Baharu (Serdang)',
@@ -144,7 +152,8 @@ const KEDAH_SPOTS = [
         lng: 100.6167,
         url: 'https://www.facebook.com/umkkedah?',
         image: 'assets/WartaKedahFacebook.jpg',
-        isShort: false
+        isShort: false,
+        hasVideo: false
     },
     {
         title: 'Kuala Muda (Sungai Petani)',
@@ -154,7 +163,8 @@ const KEDAH_SPOTS = [
         lng: 100.4877,
         url: 'https://www.youtube.com/@WartaKedah',
         image: 'assets/WartaKedahYouTube.jpg',
-        isShort: false
+        isShort: false,
+        hasVideo: false
     },
     {
         title: 'Yan',
@@ -164,7 +174,8 @@ const KEDAH_SPOTS = [
         lng: 100.3711,
         url: 'https://www.youtube.com/@WartaKedah',
         image: 'assets/WartaKedahYouTube.jpg',
-        isShort: false
+        isShort: false,
+        hasVideo: false
     },
     {
         title: 'Langkawi',
@@ -174,7 +185,8 @@ const KEDAH_SPOTS = [
         lng: 99.8000,
         url: 'https://www.tt.site/t/ZSgdvWYEX/',
         image: 'assets/TikTok1.jpg',
-        isShort: false
+        isShort: false,
+        hasVideo: true
     }
 ];
 
@@ -494,17 +506,22 @@ function renderKedahMarkers(query = '') {
         const marker = L.marker([spot.lat, spot.lng], { icon: redPinIcon });
         const btnId = `map-open-btn-${idx}`;
         const gmapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${spot.lat},${spot.lng}`)}`;
+        const hasVideo = Boolean(spot.hasVideo && spot.url && spot.url !== '#');
+        const thumbHtml = hasVideo
+            ? `<img src="${escapeHtml(sanitizeUrl(spot.image))}" alt="${escapeHtml(spot.title)}" onerror="this.style.display='none'">`
+            : '';
+        const videoBtnHtml = hasVideo
+            ? `<button type="button" class="map-popup-btn" id="${btnId}"><i class="fa-solid fa-play"></i> Buka Video</button>`
+            : '';
 
         const popupHtml = `
             <div class="map-popup-card">
-                <img src="${escapeHtml(sanitizeUrl(spot.image))}" alt="${escapeHtml(spot.title)}" onerror="this.src='https://placehold.co/120x90/1e293b/ffffff?text=WK'">
+                ${thumbHtml}
                 <div class="map-popup-meta">
                     <div class="map-popup-title">${escapeHtml(spot.title)}</div>
                     <div class="map-popup-district">${escapeHtml(spot.district.split(' ')[0])}</div>
                     <div class="map-popup-actions">
-                        <button type="button" class="map-popup-btn" id="${btnId}">
-                            <i class="fa-solid fa-play"></i> Buka Video
-                        </button>
+                        ${videoBtnHtml}
                         <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" class="map-dir-btn">
                             <i class="fa-solid fa-diamond-turn-right"></i> Pergi ke Sini
                         </a>
@@ -514,17 +531,19 @@ function renderKedahMarkers(query = '') {
         `;
 
         marker.bindPopup(popupHtml, { maxWidth: 300 });
-        marker.on('popupopen', () => {
-            const btn = document.getElementById(btnId);
-            if (btn) {
-                btn.onclick = (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    kedahMap.closePopup();
-                    openSpotInModal(spot);
-                };
-            }
-        });
+        if (hasVideo) {
+            marker.on('popupopen', () => {
+                const btn = document.getElementById(btnId);
+                if (btn) {
+                    btn.onclick = (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        kedahMap.closePopup();
+                        openSpotInModal(spot);
+                    };
+                }
+            });
+        }
 
         marker.addTo(kedahMarkersLayer);
         bounds.push([spot.lat, spot.lng]);
@@ -564,15 +583,12 @@ function renderExploreResults() {
     const filter = searchInput.value.toLowerCase().trim();
 
     if (!filter) {
-        explorePlaceholder.style.display = 'block';
         exploreHint.style.display = 'none';
         exploreResults.innerHTML = '';
         noResult.style.display = 'none';
         renderKedahMarkers('');
         return;
     }
-
-    explorePlaceholder.style.display = 'none';
 
     const matched = catalogItems.filter(item =>
         `${item.title} ${item.keywords} ${item.platform}`.toLowerCase().includes(filter)
