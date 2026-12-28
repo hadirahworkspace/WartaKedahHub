@@ -48,7 +48,7 @@ let userLocationMarker = null;
 const KEDAH_SPOTS = [
     {
         title: 'MD2 Botanic Cafe, Changlun',
-        district: 'Kubang Pasu',
+        district: 'Kubang Pasu changlun jitra sintok',
         platform: 'YouTube',
         lat: 6.4335,
         lng: 100.4315,
@@ -58,7 +58,7 @@ const KEDAH_SPOTS = [
     },
     {
         title: 'Bukit Telipong',
-        district: 'Kubang Pasu',
+        district: 'Kubang Pasu jitra',
         platform: 'YouTube',
         lat: 6.3890,
         lng: 100.5120,
@@ -68,12 +68,112 @@ const KEDAH_SPOTS = [
     },
     {
         title: 'Gua Sireh, Baling',
-        district: 'Baling',
+        district: 'Baling kupang',
         platform: 'YouTube',
         lat: 5.6780,
         lng: 100.9160,
         url: 'https://youtu.be/z_tV4_pLFB4?si=UKrVdALcB7EoRbSB',
         image: 'https://img.youtube.com/vi/z_tV4_pLFB4/mqdefault.jpg',
+        isShort: false
+    },
+    {
+        title: 'Kota Setar (Alor Setar)',
+        district: 'Kota Setar alor setar mentaloon',
+        platform: 'Facebook',
+        lat: 6.1248,
+        lng: 100.3678,
+        url: 'https://www.facebook.com/umkkedah?',
+        image: 'assets/Facebook4.jpg',
+        isShort: false
+    },
+    {
+        title: 'Padang Terap (Kuala Nerang)',
+        district: 'Padang Terap kuala nerang perik',
+        platform: 'Facebook',
+        lat: 6.2500,
+        lng: 100.6167,
+        url: 'https://fb.watch/Kg47ealo5B/?fs=e',
+        image: 'assets/Facebook2.jpg',
+        isShort: false
+    },
+    {
+        title: 'Pokok Sena',
+        district: 'Pokok Sena',
+        platform: 'Facebook',
+        lat: 6.1731,
+        lng: 100.5175,
+        url: 'https://www.facebook.com/umkkedah?',
+        image: 'assets/WartaKedahFacebook.jpg',
+        isShort: false
+    },
+    {
+        title: 'Pendang',
+        district: 'Pendang',
+        platform: 'Facebook',
+        lat: 5.9922,
+        lng: 100.4750,
+        url: 'https://fb.watch/Kg49X19y4K/?fs=e',
+        image: 'assets/Facebook3.jpg',
+        isShort: false
+    },
+    {
+        title: 'Sik',
+        district: 'Sik jeniang gurun',
+        platform: 'TikTok',
+        lat: 5.8167,
+        lng: 100.7333,
+        url: 'https://www.tiktok.com/@warta_kedah?_r=1&_t=ZS-9AXMKyyEPWW',
+        image: 'assets/TikTok2.jpg',
+        isShort: false
+    },
+    {
+        title: 'Kulim',
+        district: 'Kulim hi-tech',
+        platform: 'Instagram',
+        lat: 5.3647,
+        lng: 100.5617,
+        url: 'https://www.instagram.com/reel/DfEFiRVPNA9/?cnvx=MXUxdnh3a3M2czJrbA==',
+        image: 'assets/Instagram5.jpg',
+        isShort: false
+    },
+    {
+        title: 'Bandar Baharu (Serdang)',
+        district: 'Bandar Baharu serdang',
+        platform: 'Facebook',
+        lat: 5.1500,
+        lng: 100.6167,
+        url: 'https://www.facebook.com/umkkedah?',
+        image: 'assets/WartaKedahFacebook.jpg',
+        isShort: false
+    },
+    {
+        title: 'Kuala Muda (Sungai Petani)',
+        district: 'Kuala Muda sungai petani merbok',
+        platform: 'YouTube',
+        lat: 5.6470,
+        lng: 100.4877,
+        url: 'https://www.youtube.com/@WartaKedah',
+        image: 'assets/WartaKedahYouTube.jpg',
+        isShort: false
+    },
+    {
+        title: 'Yan',
+        district: 'Yan guar chempedak jerai',
+        platform: 'YouTube',
+        lat: 5.7986,
+        lng: 100.3711,
+        url: 'https://www.youtube.com/@WartaKedah',
+        image: 'assets/WartaKedahYouTube.jpg',
+        isShort: false
+    },
+    {
+        title: 'Langkawi',
+        district: 'Langkawi kuah pantai cenang',
+        platform: 'TikTok',
+        lat: 6.3500,
+        lng: 99.8000,
+        url: 'https://www.tt.site/t/ZSgdvWYEX/',
+        image: 'assets/TikTok1.jpg',
         isShort: false
     }
 ];
@@ -213,10 +313,20 @@ function buildViewMoreCardHtml({
     const safeFallback = escapeHtml(sanitizeUrl(logoFallback));
     const safeAria = escapeHtml(ariaLabel);
 
+    const isYouTube = /youtube/i.test(`${url} ${label} ${sub} ${logoSrc}`);
+    const fallbackIconHtml = isYouTube
+        ? `<i class="fa-brands fa-youtube" style="color:#ff0000;font-size:22px;display:none;"></i>`
+        : '';
+
     return `
         <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="view-more-card" aria-label="${safeAria}">
             <div class="view-more-icon">
-                <img src="${safeLogo}" alt="${safeLabel}" onerror="this.src='${safeFallback}'">
+                <img
+                    src="${safeLogo}"
+                    alt="${safeLabel}"
+                    onerror="this.style.display='none'; if(this.nextElementSibling){this.nextElementSibling.style.display='inline-flex';} else {this.src='${safeFallback}';}"
+                >
+                ${fallbackIconHtml}
             </div>
             <span class="vm-title">${safeLabel}</span>
             <span class="vm-sub">${safeSub}</span>
@@ -364,14 +474,24 @@ function renderKedahMarkers(query = '') {
     kedahMarkersLayer.clearLayers();
 
     const q = String(query || '').toLowerCase().trim();
-    const list = KEDAH_SPOTS.filter(spot =>
-        !q || `${spot.title} ${spot.district}`.toLowerCase().includes(q)
-    );
+    const matched = q
+        ? KEDAH_SPOTS.filter(spot =>
+            `${spot.title} ${spot.district} ${spot.platform}`.toLowerCase().includes(q)
+        )
+        : KEDAH_SPOTS;
+
+    const redPinIcon = L.divIcon({
+        className: 'kedah-red-pin',
+        html: '<div class="kedah-red-pin-shape"></div>',
+        iconSize: [28, 36],
+        iconAnchor: [14, 34],
+        popupAnchor: [0, -32]
+    });
 
     const bounds = [];
 
-    list.forEach((spot, idx) => {
-        const marker = L.marker([spot.lat, spot.lng]);
+    matched.forEach((spot, idx) => {
+        const marker = L.marker([spot.lat, spot.lng], { icon: redPinIcon });
         const btnId = `map-open-btn-${idx}`;
         const gmapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${spot.lat},${spot.lng}`)}`;
 
@@ -380,7 +500,7 @@ function renderKedahMarkers(query = '') {
                 <img src="${escapeHtml(sanitizeUrl(spot.image))}" alt="${escapeHtml(spot.title)}" onerror="this.src='https://placehold.co/120x90/1e293b/ffffff?text=WK'">
                 <div class="map-popup-meta">
                     <div class="map-popup-title">${escapeHtml(spot.title)}</div>
-                    <div class="map-popup-district">${escapeHtml(spot.district)}</div>
+                    <div class="map-popup-district">${escapeHtml(spot.district.split(' ')[0])}</div>
                     <div class="map-popup-actions">
                         <button type="button" class="map-popup-btn" id="${btnId}">
                             <i class="fa-solid fa-play"></i> Buka Video
