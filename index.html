@@ -415,6 +415,34 @@
             z-index: 1;
         }
 
+        .kedah-red-pin {
+            background: transparent;
+            border: none;
+        }
+
+        .kedah-red-pin-shape {
+            position: relative;
+            width: 28px;
+            height: 28px;
+            border-radius: 50% 50% 50% 0;
+            background: #ef4444;
+            border: 2.5px solid #ffffff;
+            transform: rotate(-45deg);
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .kedah-red-pin-shape::after {
+            content: "";
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #ffffff;
+            transform: rotate(45deg);
+        }
+
         .map-popup-card {
             display: flex;
             gap: 10px;
