@@ -506,10 +506,25 @@ function renderKedahMarkers(query = '') {
         const marker = L.marker([spot.lat, spot.lng], { icon: redPinIcon });
         const btnId = `map-open-btn-${idx}`;
         const gmapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${spot.lat},${spot.lng}`)}`;
-        const hasVideo = Boolean(spot.hasVideo && spot.url && spot.url !== '#');
+
+        const urlLower = String(spot.url || '').toLowerCase();
+        const isProfileOnlyLink =
+            urlLower.includes('facebook.com/umkkedah') ||
+            urlLower.includes('youtube.com/@wartakedah') ||
+            urlLower.includes('tiktok.com/@warta_kedah') ||
+            urlLower.includes('instagram.com/warta_kedah');
+
+        const hasVideo = Boolean(
+            spot.hasVideo === true &&
+            spot.url &&
+            spot.url !== '#' &&
+            !isProfileOnlyLink
+        );
+
         const thumbHtml = hasVideo
             ? `<img src="${escapeHtml(sanitizeUrl(spot.image))}" alt="${escapeHtml(spot.title)}" onerror="this.style.display='none'">`
             : '';
+
         const videoBtnHtml = hasVideo
             ? `<button type="button" class="map-popup-btn" id="${btnId}"><i class="fa-solid fa-play"></i> Buka Video</button>`
             : '';
