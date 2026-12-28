@@ -198,6 +198,32 @@ function buildShortCardHtml(item) {
     `;
 }
 
+function buildViewMoreCardHtml({
+    label = 'View more',
+    sub = 'Open ↗',
+    url = '#',
+    logoSrc = '',
+    logoFallback = 'https://placehold.co/100x100/2563eb/ffffff?text=WK',
+    ariaLabel = 'View more'
+}) {
+    const safeUrl = escapeHtml(sanitizeUrl(url));
+    const safeLabel = escapeHtml(label);
+    const safeSub = escapeHtml(sub);
+    const safeLogo = escapeHtml(sanitizeUrl(logoSrc || logoFallback));
+    const safeFallback = escapeHtml(sanitizeUrl(logoFallback));
+    const safeAria = escapeHtml(ariaLabel);
+
+    return `
+        <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="view-more-card" aria-label="${safeAria}">
+            <div class="view-more-icon">
+                <img src="${safeLogo}" alt="${safeLabel}" onerror="this.src='${safeFallback}'">
+            </div>
+            <span class="vm-title">${safeLabel}</span>
+            <span class="vm-sub">${safeSub}</span>
+        </a>
+    `;
+}
+
 function clearShortsPreviewIframes() {
     document.querySelectorAll('#shortsScroll iframe.short-preview-iframe').forEach(el => el.remove());
 }
@@ -718,6 +744,15 @@ async function loadYouTubeAuto() {
     const shortsSection = document.getElementById('shortsSection');
     if (!ytScroll) return;
 
+    const ytViewMoreHtml = buildViewMoreCardHtml({
+        label: 'View more',
+        sub: 'on YouTube ↗',
+        url: 'https://www.youtube.com/@WartaKedah',
+        logoSrc: 'assets/WartaKedahYouTube.jpg',
+        logoFallback: 'https://placehold.co/100x100/ff0000/ffffff?text=YT',
+        ariaLabel: 'View more videos on YouTube'
+    });
+
     try {
         const items = await fetchAllYouTubePlaylistItems(YT_UPLOADS_PLAYLIST_ID);
         if (!items.length) {
@@ -759,7 +794,7 @@ async function loadYouTubeAuto() {
         });
 
         if (normalCards.length) {
-            ytScroll.innerHTML = normalCards.join('');
+            ytScroll.innerHTML = normalCards.join('') + ytViewMoreHtml;
         }
 
         if (shortsScroll) {
@@ -788,7 +823,19 @@ async function loadYouTubeAuto() {
                     });
             }
 
-            shortsScroll.innerHTML = finalShortCards.join('');
+            const shortsViewMoreHtml = buildViewMoreCardHtml({
+                label: 'View more',
+                sub: 'Shorts ↗',
+                url: 'https://www.youtube.com/@WartaKedah/shorts',
+                logoSrc: 'assets/WartaKedahYouTube.jpg',
+                logoFallback: 'https://placehold.co/100x100/ff0000/ffffff?text=YT',
+                ariaLabel: 'View more Shorts on YouTube'
+            });
+
+            shortsScroll.innerHTML = finalShortCards.length
+                ? finalShortCards.join('') + shortsViewMoreHtml
+                : '';
+
             if (shortsSection) {
                 shortsSection.style.display = finalShortCards.length ? '' : 'none';
             }
