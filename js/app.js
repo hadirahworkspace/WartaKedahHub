@@ -131,7 +131,7 @@ const KEDAH_SPOTS = [
         url: 'https://www.tt.site/t/ZSgdvurpg/',
         image: 'assets/TikTok2.jpg',
         isShort: false,
-        hasVideo: false
+        hasVideo: true
     },
     {
         title: 'Kulim',
@@ -401,6 +401,24 @@ function attachShortsAutoPreview() {
     cards.forEach(card => shortsPreviewObserver.observe(card));
 }
 
+function openSpotInModal(spot) {
+    const fakeCard = document.createElement('a');
+    fakeCard.href = sanitizeUrl(spot.url);
+    fakeCard.setAttribute('data-platform', spot.platform || 'YouTube');
+    fakeCard.setAttribute('data-video-id', extractYouTubeId(spot.url));
+    if (spot.isShort) fakeCard.classList.add('shorts-card');
+
+    const img = document.createElement('img');
+    img.src = sanitizeUrl(spot.image);
+    fakeCard.appendChild(img);
+
+    const p = document.createElement('p');
+    p.textContent = spot.title;
+    fakeCard.appendChild(p);
+
+    openVideoPopup(fakeCard);
+}
+
 function locateMeOnMap() {
     if (!navigator.geolocation) {
         alert('Pelayar ini tidak menyokong pengesanan lokasi.');
@@ -468,23 +486,11 @@ function renderKedahMarkers(query = '') {
     kedahMarkersLayer.clearLayers();
 
     const q = String(query || '').toLowerCase().trim();
-
-    const videoSpots = KEDAH_SPOTS.filter(spot => {
-        const urlLower = String(spot.url || '').toLowerCase();
-        const isProfileOnlyLink =
-            urlLower.includes('facebook.com/umkkedah') ||
-            urlLower.includes('youtube.com/@wartakedah') ||
-            urlLower.includes('tiktok.com/@warta_kedah') ||
-            urlLower.includes('instagram.com/warta_kedah');
-
-        return spot.hasVideo === true && spot.url && spot.url !== '#' && !isProfileOnlyLink;
-    });
-
     const matched = q
-        ? videoSpots.filter(spot =>
+        ? KEDAH_SPOTS.filter(spot =>
             `${spot.title} ${spot.district} ${spot.platform}`.toLowerCase().includes(q)
         )
-        : videoSpots;
+        : KEDAH_SPOTS;
 
     const redPinIcon = L.divIcon({
         className: 'kedah-red-pin',
@@ -496,11 +502,17 @@ function renderKedahMarkers(query = '') {
 
     const bounds = [];
 
-    matched.forEach((spot) => {
+    matched.forEach((spot, idx) => {
         const marker = L.marker([spot.lat, spot.lng], { icon: redPinIcon });
+        const btnId = `map-open-btn-${idx}`;
         const gmapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${spot.lat},${spot.lng}`)}`;
-        const thumbHtml = spot.image
+
+        const hasVideo = Boolean(spot.hasVideo && spot.url && spot.url !== '#');
+        const thumbHtml = hasVideo
             ? `<img src="${escapeHtml(sanitizeUrl(spot.image))}" alt="${escapeHtml(spot.title)}" onerror="this.style.display='none'">`
+            : '';
+        const videoBtnHtml = hasVideo
+            ? `<button type="button" class="map-popup-btn" id="${btnId}"><i class="fa-solid fa-play"></i> Buka Video</button>`
             : '';
 
         const popupHtml = `
@@ -510,6 +522,7 @@ function renderKedahMarkers(query = '') {
                     <div class="map-popup-title">${escapeHtml(spot.title)}</div>
                     <div class="map-popup-district">${escapeHtml(spot.district.split(' ')[0])}</div>
                     <div class="map-popup-actions">
+                        ${videoBtnHtml}
                         <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" class="map-dir-btn">
                             <i class="fa-solid fa-diamond-turn-right"></i> Pergi ke Sini
                         </a>
@@ -519,6 +532,20 @@ function renderKedahMarkers(query = '') {
         `;
 
         marker.bindPopup(popupHtml, { maxWidth: 300 });
+        if (hasVideo) {
+            marker.on('popupopen', () => {
+                const btn = document.getElementById(btnId);
+                if (btn) {
+                    btn.onclick = (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        kedahMap.closePopup();
+                        openSpotInModal(spot);
+                    };
+                }
+            });
+        }
+
         marker.addTo(kedahMarkersLayer);
         bounds.push([spot.lat, spot.lng]);
     });
