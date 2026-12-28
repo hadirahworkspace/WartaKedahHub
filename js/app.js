@@ -326,7 +326,7 @@ function buildViewMoreCardHtml({
     sub = 'Open ↗',
     url = '#',
     logoSrc = '',
-    logoFallback = 'https://placehold.co/100x100/2563eb/ffffff?text=WK',
+    logoFallback = 'https://placehold.co/100x100/dc2626/ffffff?text=WK',
     ariaLabel = 'View more'
 }) {
     const safeUrl = escapeHtml(sanitizeUrl(url));
@@ -338,7 +338,7 @@ function buildViewMoreCardHtml({
 
     const isYouTube = /youtube/i.test(`${url} ${label} ${sub} ${logoSrc}`);
     const fallbackIconHtml = isYouTube
-        ? `<i class="fa-brands fa-youtube" style="color:#ff0000;font-size:22px;display:none;"></i>`
+        ? `<i class="fa-brands fa-youtube" style="color:#dc2626;font-size:22px;display:none;"></i>`
         : '';
 
     return `
@@ -900,7 +900,7 @@ async function loadYouTubeAuto() {
         sub: 'on YouTube ↗',
         url: 'https://www.youtube.com/@WartaKedah',
         logoSrc: 'assets/WartaKedahYouTube.jpg',
-        logoFallback: 'https://placehold.co/100x100/ff0000/ffffff?text=YT',
+        logoFallback: 'https://placehold.co/100x100/dc2626/ffffff?text=YT',
         ariaLabel: 'View more videos on YouTube'
     });
 
@@ -933,7 +933,7 @@ async function loadYouTubeAuto() {
                 image: thumbUrl,
                 fallback: isShort
                     ? 'https://placehold.co/270x480/0f172a/ffffff?text=Shorts'
-                    : 'https://placehold.co/300x200/ff0000/ffffff?text=YouTube',
+                    : 'https://placehold.co/300x200/dc2626/ffffff?text=YouTube',
                 keywords: `${safeTitle.toLowerCase()} youtube ${isShort ? 'shorts ' : ''}video warta kedah`
             };
 
@@ -979,7 +979,7 @@ async function loadYouTubeAuto() {
                 sub: 'Shorts ↗',
                 url: 'https://www.youtube.com/@WartaKedah/shorts',
                 logoSrc: 'assets/WartaKedahYouTube.jpg',
-                logoFallback: 'https://placehold.co/100x100/ff0000/ffffff?text=YT',
+                logoFallback: 'https://placehold.co/100x100/dc2626/ffffff?text=YT',
                 ariaLabel: 'View more Shorts on YouTube'
             });
 
