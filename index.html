@@ -24,7 +24,6 @@
             flex-direction: column;
         }
 
-        /* Skrin ikon Warta Kedah — tekan terus ke Home */
         .wk-entry {
             position: fixed;
             inset: 0;
@@ -37,7 +36,7 @@
         }
 
         .wk-entry.is-hidden {
-            display: none;
+            display: none !important;
         }
 
         .wk-entry-btn {
@@ -968,7 +967,22 @@
         </button>
     </nav>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
-<script src="js/app.js"></script>
+    <script>
+        (function () {
+            const btn = document.getElementById('wkEnterBtn');
+            const entry = document.getElementById('wkEntry');
+            const home = document.getElementById('homeView');
+            const explore = document.getElementById('exploreView');
+            if (!btn || !entry) return;
+            btn.addEventListener('click', function () {
+                entry.classList.add('is-hidden');
+                entry.style.display = 'none';
+                if (explore) explore.style.display = 'none';
+                if (home) home.style.display = 'block';
+            });
+        })();
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+    <script src="js/app.js"></script>
 </body>
 </html>
