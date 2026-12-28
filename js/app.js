@@ -55,11 +55,11 @@ const KEDAH_SPOTS = [
 
 function escapeHtml(text = '') {
     return String(text)
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"')
-        .replace(/'/g, ''');
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
 }
 
 function sanitizeUrl(url = '') {
@@ -318,6 +318,7 @@ function rebuildCatalogFromHome() {
 }
 
 function renderExploreResults() {
+    if (!searchInput || !exploreResults || !exploreHint || !noResult) return;
     const filter = searchInput.value.toLowerCase().trim();
     if (!filter) {
         exploreHint.style.display = 'none';
@@ -342,19 +343,19 @@ function renderExploreResults() {
 
 function switchTab(tab) {
     if (tab === 'explore') {
-        homeView.style.display = 'none';
-        exploreView.style.display = 'block';
-        navHome.classList.remove('active');
-        navExplore.classList.add('active');
+        if (homeView) homeView.style.display = 'none';
+        if (exploreView) exploreView.style.display = 'block';
+        if (navHome) navHome.classList.remove('active');
+        if (navExplore) navExplore.classList.add('active');
         clearShortsPreviewIframes();
         renderExploreResults();
         initKedahMap();
-        setTimeout(() => searchInput.focus(), 50);
+        setTimeout(() => { if (searchInput) searchInput.focus(); }, 50);
     } else {
-        exploreView.style.display = 'none';
-        homeView.style.display = 'block';
-        navExplore.classList.remove('active');
-        navHome.classList.add('active');
+        if (exploreView) exploreView.style.display = 'none';
+        if (homeView) homeView.style.display = 'block';
+        if (navExplore) navExplore.classList.remove('active');
+        if (navHome) navHome.classList.add('active');
         attachShortsAutoPreview();
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -368,47 +369,65 @@ function openVideoPopup(card) {
     const isShort = card.classList.contains('shorts-card');
     const videoId = card.getAttribute('data-video-id') || extractYouTubeId(url);
     clearShortsPreviewIframes();
-    modalPlatformBadge.textContent = platform;
-    modalVideoTitle.textContent = title;
-    modalExternalLink.href = sanitizeUrl(url);
-    modalExternalLink.innerHTML = `<span>Tonton di ${escapeHtml(platform)}</span> <i class="fa-solid fa-arrow-up-right-from-square"></i>`;
+    if (modalPlatformBadge) modalPlatformBadge.textContent = platform;
+    if (modalVideoTitle) modalVideoTitle.textContent = title;
+    if (modalExternalLink) {
+        modalExternalLink.href = sanitizeUrl(url);
+        modalExternalLink.innerHTML = `<span>Tonton di ${escapeHtml(platform)}</span> <i class="fa-solid fa-arrow-up-right-from-square"></i>`;
+    }
     if (isShort && videoId && modalShortsWrap) {
         modalShortsWrap.innerHTML = `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(videoId)}?autoplay=1&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
         modalShortsWrap.style.display = 'block';
-        modalPreviewBanner.style.display = 'none';
+        if (modalPreviewBanner) modalPreviewBanner.style.display = 'none';
     } else {
-        modalShortsWrap.innerHTML = '';
-        modalShortsWrap.style.display = 'none';
-        modalPreviewBanner.style.display = '';
-        modalPreviewBanner.style.backgroundImage = thumbSrc && sanitizeUrl(thumbSrc) !== '#' ? `url('${encodeURI(thumbSrc).replace(/'/g, '%27')}')` : 'none';
+        if (modalShortsWrap) {
+            modalShortsWrap.innerHTML = '';
+            modalShortsWrap.style.display = 'none';
+        }
+        if (modalPreviewBanner) {
+            modalPreviewBanner.style.display = '';
+            modalPreviewBanner.style.backgroundImage = thumbSrc && sanitizeUrl(thumbSrc) !== '#' ? `url('${encodeURI(thumbSrc).replace(/'/g, '%27')}')` : 'none';
+        }
     }
-    videoModal.classList.add('open');
+    if (videoModal) videoModal.classList.add('open');
 }
 
 function closePopup() {
-    videoModal.classList.remove('open');
-    modalShortsWrap.innerHTML = '';
-    modalShortsWrap.style.display = 'none';
-    modalPreviewBanner.style.display = '';
-    if (homeView.style.display !== 'none') attachShortsAutoPreview();
+    if (videoModal) videoModal.classList.remove('open');
+    if (modalShortsWrap) {
+        modalShortsWrap.innerHTML = '';
+        modalShortsWrap.style.display = 'none';
+    }
+    if (modalPreviewBanner) modalPreviewBanner.style.display = '';
+    if (homeView && homeView.style.display !== 'none') attachShortsAutoPreview();
 }
 
-navHome.addEventListener('click', () => switchTab('home'));
-navExplore.addEventListener('click', () => switchTab('explore'));
-searchInput.addEventListener('input', renderExploreResults);
-btnMyLocation.addEventListener('click', locateMeOnMap);
-document.querySelector('.app-shell').addEventListener('click', (e) => {
-    const card = e.target.closest('.content-card');
-    if (!card) return;
-    e.preventDefault();
-    openVideoPopup(card);
+if (navHome) navHome.addEventListener('click', () => switchTab('home'));
+if (navExplore) navExplore.addEventListener('click', () => switchTab('explore'));
+if (searchInput) searchInput.addEventListener('input', renderExploreResults);
+if (btnMyLocation) btnMyLocation.addEventListener('click', locateMeOnMap);
+
+const appShell = document.querySelector('.app-shell');
+if (appShell) {
+    appShell.addEventListener('click', (e) => {
+        const card = e.target.closest('.content-card');
+        if (!card) return;
+        e.preventDefault();
+        openVideoPopup(card);
+    });
+}
+
+if (closeVideoModal) closeVideoModal.addEventListener('click', closePopup);
+if (videoModal) videoModal.addEventListener('click', (e) => { if (e.target === videoModal) closePopup(); });
+if (chatFab) chatFab.addEventListener('click', () => {
+    if (!chatDrawer) return;
+    chatDrawer.classList.toggle('open');
+    if (chatDrawer.classList.contains('open') && chatInput) chatInput.focus();
 });
-closeVideoModal.addEventListener('click', closePopup);
-videoModal.addEventListener('click', (e) => { if (e.target === videoModal) closePopup(); });
-chatFab.addEventListener('click', () => { chatDrawer.classList.toggle('open'); if (chatDrawer.classList.contains('open')) chatInput.focus(); });
-chatClose.addEventListener('click', () => chatDrawer.classList.remove('open'));
+if (chatClose) chatClose.addEventListener('click', () => { if (chatDrawer) chatDrawer.classList.remove('open'); });
 
 function appendChatMsg(text, sender) {
+    if (!chatMessages) return null;
     const div = document.createElement('div');
     div.className = `chat-msg ${sender}`;
     div.textContent = text;
@@ -417,25 +436,28 @@ function appendChatMsg(text, sender) {
     return div;
 }
 
-chatForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const text = chatInput.value.trim();
-    if (!text) return;
-    appendChatMsg(text, 'user');
-    chatInput.value = '';
-    const loadingEl = appendChatMsg('...', 'bot');
-    try {
-        const res = await fetch('/api/chat', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ message: text, catalog: catalogItems })
-        });
-        const data = await res.json();
-        loadingEl.textContent = res.ok ? (data.reply || 'Tiada jawapan.') : (data.error || 'Gagal mendapatkan jawapan AI.');
-    } catch (_) {
-        loadingEl.textContent = 'Chatbot AI aktif selepas di-deploy ke Vercel bersama endpoint /api/chat.';
-    }
-});
+if (chatForm) {
+    chatForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!chatInput) return;
+        const text = chatInput.value.trim();
+        if (!text) return;
+        appendChatMsg(text, 'user');
+        chatInput.value = '';
+        const loadingEl = appendChatMsg('...', 'bot');
+        try {
+            const res = await fetch('/api/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: text, catalog: catalogItems })
+            });
+            const data = await res.json();
+            if (loadingEl) loadingEl.textContent = res.ok ? (data.reply || 'Tiada jawapan.') : (data.error || 'Gagal mendapatkan jawapan AI.');
+        } catch (_) {
+            if (loadingEl) loadingEl.textContent = 'Chatbot AI aktif selepas di-deploy ke Vercel bersama endpoint /api/chat.';
+        }
+    });
+}
 
 async function loadSupabasePosts() {
     const cleanUrl = SUPABASE_URL.trim().replace(/\/+$/, '');
@@ -533,6 +555,7 @@ const enterBtn = document.getElementById('wkEnterBtn');
 if (enterBtn && entryScreen) {
     enterBtn.addEventListener('click', () => {
         entryScreen.classList.add('is-hidden');
+        entryScreen.style.display = 'none';
         switchTab('home');
     });
 }
