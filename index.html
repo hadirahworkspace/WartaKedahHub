@@ -24,7 +24,7 @@
             flex-direction: column;
         }
 
-        /* Splash screen guna assets/WartaKedahYouTube.jpg */
+        /* Splash screen guna assets/WartaKedahYouTube.jpg + loading 100% + klik logo ke Home */
         .wk-splash {
             position: fixed;
             inset: 0;
@@ -51,10 +51,20 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 16px;
+            gap: 14px;
+        }
+
+        .wk-splash-logo-btn {
+            background: transparent;
+            border: none;
+            padding: 0;
+            cursor: default;
+            border-radius: 26px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
 
         .wk-splash-logo-wrap {
+            display: block;
             width: 196px;
             height: 196px;
             border-radius: 26px;
@@ -64,6 +74,19 @@
             box-shadow: 0 22px 48px rgba(0, 0, 0, 0.38);
             overflow: hidden;
             animation: wkSplashPop 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .wk-splash-logo-btn.is-ready {
+            cursor: pointer;
+        }
+
+        .wk-splash-logo-btn.is-ready .wk-splash-logo-wrap {
+            border-color: #fef08a;
+            box-shadow: 0 0 0 4px rgba(254, 240, 138, 0.25), 0 22px 48px rgba(0, 0, 0, 0.42);
+        }
+
+        .wk-splash-logo-btn.is-ready:hover {
+            transform: scale(1.04);
         }
 
         .wk-splash-logo {
@@ -86,8 +109,8 @@
         }
 
         .wk-splash-bar {
-            width: 170px;
-            height: 4px;
+            width: 190px;
+            height: 6px;
             border-radius: 999px;
             background: rgba(255, 255, 255, 0.22);
             overflow: hidden;
@@ -95,11 +118,19 @@
 
         .wk-splash-bar span {
             display: block;
-            width: 46%;
+            width: 0%;
             height: 100%;
             border-radius: 999px;
             background: #fef08a;
-            animation: wkSplashLoad 1s ease-in-out infinite;
+            transition: width 0.14s linear;
+        }
+
+        .wk-splash-status {
+            font-size: 12px;
+            font-weight: 600;
+            color: #fef08a;
+            letter-spacing: 0.2px;
+            text-align: center;
         }
 
         .wk-splash-skip {
@@ -116,11 +147,6 @@
         @keyframes wkSplashPop {
             from { opacity: 0; transform: scale(0.9); }
             to { opacity: 1; transform: scale(1); }
-        }
-
-        @keyframes wkSplashLoad {
-            0% { transform: translateX(-110%); }
-            100% { transform: translateX(320%); }
         }
 
         .app-shell {
@@ -960,18 +986,31 @@
 </head>
 <body>
 
-    <div class="wk-splash" id="wkSplash" aria-hidden="true">
+    <div class="wk-splash" id="wkSplash" aria-hidden="false">
         <div class="wk-splash-inner">
-            <div class="wk-splash-logo-wrap">
-                <img
-                    src="assets/WartaKedahYouTube.jpg"
-                    alt="Warta Kedah"
-                    class="wk-splash-logo"
-                    onerror="this.style.display='none'; document.getElementById('wkSplashFallback').style.display='grid';"
-                >
-                <div class="wk-splash-fallback" id="wkSplashFallback" style="display:none;">WK</div>
+            <button
+                type="button"
+                class="wk-splash-logo-btn"
+                id="wkSplashLogoBtn"
+                aria-label="Masuk ke Home Warta Kedah"
+                disabled
+            >
+                <span class="wk-splash-logo-wrap">
+                    <img
+                        src="assets/WartaKedahYouTube.jpg"
+                        alt="Warta Kedah"
+                        class="wk-splash-logo"
+                        onerror="this.style.display='none'; document.getElementById('wkSplashFallback').style.display='grid';"
+                    >
+                    <span class="wk-splash-fallback" id="wkSplashFallback" style="display:none;">WK</span>
+                </span>
+            </button>
+
+            <div class="wk-splash-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <span id="wkSplashBarFill"></span>
             </div>
-            <div class="wk-splash-bar"><span></span></div>
+            <div class="wk-splash-status" id="wkSplashStatus">Memuatkan... 0%</div>
+
             <button type="button" class="wk-splash-skip" id="wkSplashSkip">Langkau</button>
         </div>
     </div>
@@ -1277,33 +1316,6 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
     <script>
-        (function initSplashScreen() {
-            const splash = document.getElementById('wkSplash');
-            const skipBtn = document.getElementById('wkSplashSkip');
-            if (!splash) return;
-
-            const STORAGE_KEY = 'wk_splash_img_v1';
-            let timerId = null;
-
-            const hideSplash = () => {
-                if (timerId) clearTimeout(timerId);
-                splash.classList.add('is-hidden');
-                splash.setAttribute('aria-hidden', 'true');
-                try { sessionStorage.setItem(STORAGE_KEY, '1'); } catch (_) {}
-            };
-
-            let seen = false;
-            try { seen = sessionStorage.getItem(STORAGE_KEY) === '1'; } catch (_) {}
-
-            if (seen) {
-                hideSplash();
-                return;
-            }
-
-            if (skipBtn) skipBtn.addEventListener('click', hideSplash);
-            timerId = setTimeout(hideSplash, 1250);
-        })();
-
         const homeView = document.getElementById('homeView');
         const exploreView = document.getElementById('exploreView');
         const navHome = document.getElementById('navHome');
@@ -1833,6 +1845,71 @@
                 rebuildCatalogFromHome();
             }
         }
+
+        (function initSplashScreen() {
+            const splash = document.getElementById('wkSplash');
+            const logoBtn = document.getElementById('wkSplashLogoBtn');
+            const barEl = splash ? splash.querySelector('.wk-splash-bar') : null;
+            const barFill = document.getElementById('wkSplashBarFill');
+            const statusEl = document.getElementById('wkSplashStatus');
+            const skipBtn = document.getElementById('wkSplashSkip');
+            if (!splash) return;
+
+            let rafId = null;
+            let progress = 0;
+            let isReady = false;
+
+            const goToHome = () => {
+                if (rafId) cancelAnimationFrame(rafId);
+                splash.classList.add('is-hidden');
+                splash.setAttribute('aria-hidden', 'true');
+                switchTab('home');
+            };
+
+            const markReady = () => {
+                if (isReady) return;
+                isReady = true;
+                progress = 100;
+                if (barFill) barFill.style.width = '100%';
+                if (barEl) barEl.setAttribute('aria-valuenow', '100');
+                if (statusEl) statusEl.textContent = 'Selesai 100% — Klik logo ke Home';
+                if (logoBtn) {
+                    logoBtn.disabled = false;
+                    logoBtn.classList.add('is-ready');
+                }
+                if (skipBtn) skipBtn.style.display = 'none';
+            };
+
+            const durationMs = 1300;
+            const startTime = performance.now();
+
+            const tick = (now) => {
+                progress = Math.min(100, ((now - startTime) / durationMs) * 100);
+                const rounded = Math.round(progress);
+                if (barFill) barFill.style.width = `${progress}%`;
+                if (barEl) barEl.setAttribute('aria-valuenow', String(rounded));
+                if (statusEl) statusEl.textContent = `Memuatkan... ${rounded}%`;
+
+                if (progress < 100) {
+                    rafId = requestAnimationFrame(tick);
+                } else {
+                    markReady();
+                }
+            };
+
+            if (logoBtn) {
+                logoBtn.addEventListener('click', () => {
+                    if (!isReady) return;
+                    goToHome();
+                });
+            }
+
+            if (skipBtn) {
+                skipBtn.addEventListener('click', goToHome);
+            }
+
+            rafId = requestAnimationFrame(tick);
+        })();
 
         rebuildCatalogFromHome();
         loadSupabasePosts();
